@@ -1,7 +1,7 @@
 /**
  * Достраивает программу подготовки к ҰБТ: недостающие модули/темы по спецификации + конспекты из учебников (RAG).
  *
- *   npm run build-curriculum -- --subject history-kz|all [--max-topics 24] [--theory-only] [--refresh-nobook] [--dry-run] [--delay 2000]
+ *   npm run build-curriculum -- --subject history-kz|all [--max-topics 24] [--theory-only] [--refresh-nobook] [--min-length 1500] [--dry-run] [--delay 2000]
  *
  * 1. Модель предлагает структуру предмета по спецификации ҰБТ (модули → темы), уже существующие темы не дублируются.
  * 2. Для новых тем и тем без теории пишется конспект (ru + kk) по найденным фрагментам учебников.
@@ -130,12 +130,13 @@ async function writeTheory(topicId: string, log: (...x: unknown[]) => void) {
     ? `Используй ТОЛЬКО факты из фрагментов учебников ниже (текст после OCR, исправляй очевидные опечатки распознавания). Не добавляй фактов, которых нет во фрагментах.\n\nФрагменты:\n${ctx}`
     : `Учебников по теме нет — опирайся на школьную программу Казахстана, пиши только общепринятые, проверяемые факты.`;
   const prompt = `Напиши конспект темы «${t.titleRu}» (${t.module.subject.nameRu}, модуль «${t.module.titleRu}») для подготовки к ҰБТ.
-Формат: markdown, 250–450 слов, заголовки ##, списки, ключевые даты/формулы/термины выделяй **жирным**, в конце — 1–2 типичные ловушки ҰБТ.
+Формат: markdown, 450–700 слов, заголовки ##, списки, ключевые даты/формулы/термины выделяй **жирным**.
+Структура: «Главное» (определения и основные понятия) → подробное объяснение по пунктам → разобранный пример (для точных наук — задача с решением по шагам, для гуманитарных — пример/таблица дат и фактов) → «Типичные ловушки ҰБТ» (2–3 пункта).
 summary — 1–2 предложения. Дай версии на русском (*_ru) и казахском (*_kk, кириллица).
 ${base}
 Ответ JSON: {"theory_ru":"","theory_kk":"","summary_ru":"","summary_kk":""}`;
   const parsed = await withRetry(async () => {
-    const raw = await chat([{ role: "system", content: "Ты опытный учитель, готовишь школьников Казахстана к ҰБТ. Формулы пиши обычным текстом (x², √, ≤), без LaTeX. Отвечай только JSON." }, { role: "user", content: prompt }], { json: true, temperature: 0.3, maxTokens: 6000, timeoutMs: 150_000 });
+    const raw = await chat([{ role: "system", content: "Ты опытный учитель, готовишь школьников Казахстана к ҰБТ. Формулы пиши обычным текстом (x², √, ≤), без LaTeX. Отвечай только JSON." }, { role: "user", content: prompt }], { json: true, temperature: 0.3, maxTokens: 10000, timeoutMs: 180_000 });
     const r = theorySchema.safeParse(parseJsonLoose(raw));
     if (!r.success) throw new Error("конспект: неверный JSON");
     return r;
@@ -174,10 +175,14 @@ async function main() {
     }
     if (a["dry-run"]) continue;
     // --refresh-nobook: переписать конспекты «без учебника», если учебники по предмету появились
-    const topics = await prisma.topic.findMany({
-      where: { module: { subjectId: s.id }, OR: [{ theoryRu: "" }, ...(a["refresh-nobook"] ? [{ sourceBook: { contains: "без учебника" } }] : [])] },
-      orderBy: [{ module: { order: "asc" } }, { order: "asc" }],
-    });
+    // --min-length N: переписать и слишком короткие конспекты (меньше N символов)
+    const minLength = Number(a["min-length"] ?? 0);
+    const topics = (
+      await prisma.topic.findMany({
+        where: { module: { subjectId: s.id } },
+        orderBy: [{ module: { order: "asc" } }, { order: "asc" }],
+      })
+    ).filter((t) => t.theoryRu.trim() === "" || t.theoryRu.length < minLength || (a["refresh-nobook"] && t.sourceBook?.includes("без учебника")));
     for (const t of topics) {
       try {
         await writeTheory(t.id, log);
