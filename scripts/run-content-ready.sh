@@ -3,7 +3,7 @@
 #   nohup ./scripts/run-content-ready.sh > logs/content-ready.out 2>&1 &
 #   --with-structure — сначала достроить структуру английского (нужно один раз)
 # Генерация — qwen-3.8-27b (лимиты Cerebras: 450 запросов/мин, не делит лимит с ИИ-ментором на gpt-oss-120b).
-# Автопроверка — gpt-oss-120b: другая, более сильная модель (5 запросов/мин, поэтому пауза 13 с).
+# Автопроверка — тоже qwen с AI_REASONING_EFFORT=high: модель решает вопросы заново без ключа (gpt-oss-120b слишком медленный по лимитам и делит лимит с ИИ-ментором).
 set -u
 cd "$(dirname "$0")/.."
 GEN_ENV="CEREBRAS_MODEL=qwen-3.8-27b AI_MIN_COMPLETION_TOKENS=24000 AI_REASONING_EFFORT=medium"
@@ -29,7 +29,7 @@ done
 step "4. казахский: закрыть пробелы"
 gen scripts/translate-kk.ts --what all --limit 1000
 
-step "5. автопроверка (gpt-oss-120b) и публикация"
-CEREBRAS_MODEL=gpt-oss-120b AI_MIN_COMPLETION_TOKENS=8000 npx tsx scripts/verify-questions.ts --subject all --publish --delay 13000
+step "5. автопроверка (qwen, глубокие рассуждения) и публикация"
+CEREBRAS_MODEL=qwen-3.8-27b AI_MIN_COMPLETION_TOKENS=32000 AI_REASONING_EFFORT=high npx tsx scripts/verify-questions.ts --subject all --publish --delay $D
 
 step "CONTENT READY"
