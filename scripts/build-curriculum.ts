@@ -54,6 +54,7 @@ const theorySchema = z.object({
   theory_kk: z.string().default(""),
   summary_ru: z.string().min(10),
   summary_kk: z.string().default(""),
+  relevant: z.boolean().optional().default(true),
 });
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -127,20 +128,23 @@ async function writeTheory(topicId: string, log: (...x: unknown[]) => void) {
   const chunks = subjects.length ? await searchChunks(`${t.titleRu} ${t.module.titleRu}`, { subjects, limit: 6 }) : [];
   const ctx = chunks.map((c, i) => `[${i + 1}] ${c.book}${c.page ? `, стр. ${c.page}` : ""}\n${c.text}`).join("\n\n---\n\n");
   const base = chunks.length
-    ? `Используй ТОЛЬКО факты из фрагментов учебников ниже (текст после OCR, исправляй очевидные опечатки распознавания). Не добавляй фактов, которых нет во фрагментах.\n\nФрагменты:\n${ctx}`
+    ? `Ниже фрагменты учебников (текст после OCR, исправляй очевидные опечатки распознавания), найденные поиском — они могут быть не по теме.
+Если фрагменты раскрывают тему — опирайся на них, relevant: true. Если не раскрывают или раскрывают слабо — пиши по школьной программе Казахстана (только общепринятые, проверяемые факты), relevant: false.
+В самом конспекте НЕ упоминай фрагменты, поиск и учебники — пиши как обычный учебный текст.\n\nФрагменты:\n${ctx}`
     : `Учебников по теме нет — опирайся на школьную программу Казахстана, пиши только общепринятые, проверяемые факты.`;
   const prompt = `Напиши конспект темы «${t.titleRu}» (${t.module.subject.nameRu}, модуль «${t.module.titleRu}») для подготовки к ҰБТ.
 Формат: markdown, 450–700 слов, заголовки ##, списки, ключевые даты/формулы/термины выделяй **жирным**.
 Структура: «Главное» (определения и основные понятия) → подробное объяснение по пунктам → разобранный пример (для точных наук — задача с решением по шагам, для гуманитарных — пример/таблица дат и фактов) → «Типичные ловушки ҰБТ» (2–3 пункта).
 summary — 1–2 предложения. Дай версии на русском (*_ru) и казахском (*_kk, кириллица).
 ${base}
-Ответ JSON: {"theory_ru":"","theory_kk":"","summary_ru":"","summary_kk":""}`;
+Ответ JSON: {"theory_ru":"","theory_kk":"","summary_ru":"","summary_kk":"","relevant":true}`;
   const parsed = await withRetry(async () => {
     const raw = await chat([{ role: "system", content: "Ты опытный учитель, готовишь школьников Казахстана к ҰБТ. Формулы пиши обычным текстом (x², √, ≤), без LaTeX. Отвечай только JSON." }, { role: "user", content: prompt }], { json: true, temperature: 0.3, maxTokens: 10000, timeoutMs: 180_000 });
     const r = theorySchema.safeParse(parseJsonLoose(raw));
     if (!r.success) throw new Error("конспект: неверный JSON");
     return r;
   });
+  const fromBooks = chunks.length > 0 && parsed.data.relevant;
   const pages = [...new Set(chunks.filter((c) => c.page).map((c) => `${c.book}, стр. ${c.page}`))].slice(0, 4).join("; ");
   await prisma.topic.update({
     where: { id: t.id },
@@ -149,12 +153,12 @@ ${base}
       theoryKk: parsed.data.theory_kk,
       summaryRu: parsed.data.summary_ru,
       summaryKk: parsed.data.summary_kk,
-      sourceBook: chunks.length ? "ИИ-конспект по учебникам" : "ИИ-конспект, без учебника",
-      sourcePages: pages || null,
+      sourceBook: fromBooks ? "ИИ-конспект по учебникам" : "ИИ-конспект, без учебника",
+      sourcePages: fromBooks ? pages || null : null,
       needsReviewKk: true,
     },
   });
-  log(`    конспект: ${t.titleRu} (${chunks.length ? `${chunks.length} фрагм.` : "без учебника"})`);
+  log(`    конспект: ${t.titleRu} (${fromBooks ? `${chunks.length} фрагм.` : "без учебника"})`);
 }
 
 async function main() {
