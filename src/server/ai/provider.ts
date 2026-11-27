@@ -89,7 +89,11 @@ export async function withRetry<T>(fn: () => Promise<T>, attempts = 3, baseMs = 
 
 /** Достаёт JSON из ответа модели (на случай обёртки ```json). */
 export function parseJsonLoose<T>(text: string): T {
-  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  // сначала как есть: внутри JSON-строк бывают свои блоки ``` (код в конспектах информатики)
+  try {
+    return JSON.parse(text.trim()) as T;
+  } catch {}
+  const m = text.trim().startsWith("{") || text.trim().startsWith("[") ? null : text.match(/```(?:json)?\s*([\s\S]*?)```/);
   const raw = (m ? m[1] : text).trim();
   const start = raw.search(/[[{]/);
   const body = start > 0 ? raw.slice(start) : raw;
