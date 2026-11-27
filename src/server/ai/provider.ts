@@ -34,7 +34,9 @@ function openAICompatible(name: string, baseUrl: string, apiKey: string | undefi
             model,
             messages,
             temperature: opts.temperature ?? 0.2,
-            max_completion_tokens: opts.maxTokens ?? 1200,
+            // AI_MIN_COMPLETION_TOKENS: запас под рассуждения у reasoning-моделей (для скриптов генерации)
+            max_completion_tokens: Math.max(opts.maxTokens ?? 1200, Number(process.env.AI_MIN_COMPLETION_TOKENS || 0)),
+            ...(process.env.AI_REASONING_EFFORT ? { reasoning_effort: process.env.AI_REASONING_EFFORT } : {}),
             ...(opts.json ? { response_format: { type: "json_object" } } : {}),
           }),
         });

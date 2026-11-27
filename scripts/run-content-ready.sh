@@ -1,29 +1,35 @@
 #!/usr/bin/env bash
-# Полная подготовка контента одной очередью (Cerebras: 5 запросов/мин — без параллельных запросов).
-# Каждый шаг делает только недостающее — скрипт можно перезапускать.
+# Полная подготовка контента. Каждый шаг делает только недостающее — скрипт можно перезапускать.
 #   nohup ./scripts/run-content-ready.sh > logs/content-ready.out 2>&1 &
+#   --with-structure — сначала достроить структуру английского (нужно один раз)
+# Генерация — qwen-3.8-27b (лимиты Cerebras: 450 запросов/мин, не делит лимит с ИИ-ментором на gpt-oss-120b).
+# Автопроверка — gpt-oss-120b: другая, более сильная модель (5 запросов/мин, поэтому пауза 13 с).
 set -u
 cd "$(dirname "$0")/.."
-D=4000
+GEN_ENV="CEREBRAS_MODEL=qwen-3.8-27b AI_MIN_COMPLETION_TOKENS=24000 AI_REASONING_EFFORT=medium"
+D=500
 MANDATORY="history-kz math-literacy reading-literacy"
 PROFILE="math physics informatics biology chemistry geography world-history law english"
 step() { echo "### $(date '+%F %H:%M') $*"; }
+gen() { env $GEN_ENV npx tsx "$@"; }
 
-step "1. структура английского"
-npx tsx scripts/build-curriculum.ts --subject english --max-topics 22 --delay $D
+if [ "${1:-}" = "--with-structure" ]; then
+  step "1. структура английского"
+  gen scripts/build-curriculum.ts --subject english --max-topics 22 --delay $D
+fi
 
-for pass in 1 2; do
+for pass in 1 2 3; do
   step "2.$pass конспекты: пустые и короче 1500 символов"
-  npx tsx scripts/build-curriculum.ts --subject all --theory-only --min-length 1500 --delay $D
-  step "3.$pass вопросы для тем без ИИ-вопросов (до 8 на тему)"
-  for s in $MANDATORY; do npx tsx scripts/generate-questions.ts --subject "$s" --only-empty --count 8 --multi 0 --delay $D; done
-  for s in $PROFILE; do npx tsx scripts/generate-questions.ts --subject "$s" --only-empty --count 6 --multi 2 --delay $D; done
+  gen scripts/build-curriculum.ts --subject all --theory-only --min-length 1500 --delay $D
+  step "3.$pass вопросы для тем без ИИ-вопросов"
+  for s in $MANDATORY; do gen scripts/generate-questions.ts --subject "$s" --only-empty --count 8 --multi 0 --delay $D; done
+  for s in $PROFILE; do gen scripts/generate-questions.ts --subject "$s" --only-empty --count 6 --multi 2 --delay $D; done
 done
 
 step "4. казахский: закрыть пробелы"
-npx tsx scripts/translate-kk.ts --what all --limit 1000
+gen scripts/translate-kk.ts --what all --limit 1000
 
-step "5. автопроверка и публикация вопросов"
-npx tsx scripts/verify-questions.ts --subject all --publish --delay $D
+step "5. автопроверка (gpt-oss-120b) и публикация"
+CEREBRAS_MODEL=gpt-oss-120b AI_MIN_COMPLETION_TOKENS=8000 npx tsx scripts/verify-questions.ts --subject all --publish --delay 13000
 
 step "CONTENT READY"
