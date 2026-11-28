@@ -21,11 +21,16 @@ const LIMIT_PER_HOUR = () => Number(process.env.MENTOR_RATE_LIMIT_PER_HOUR || 30
 const NOT_FOUND: Record<Locale, string> = {
   ru: "В загруженных учебниках я не нашёл ответа на этот вопрос. Попробуйте переформулировать его или уточнить тему — и я поищу ещё раз.",
   kk: "Жүктелген оқулықтардан бұл сұраққа жауап таппадым. Сұрақты басқаша қойып немесе тақырыпты нақтылап көріңіз — қайта іздеймін.",
+  en: "I couldn't find an answer to this question in the uploaded textbooks. Try rephrasing it or narrowing down the topic, and I'll search again.",
 };
 
 function systemPrompt(locale: Locale) {
-  const lang = locale === "kk" ? "казахском" : "русском";
-  const cite = locale === "kk" ? "Дереккөзі: [оқулық], [сынып]-сынып, [бет]-бет" : "Источник: [учебник], [класс] класс, стр. [страница]";
+  const lang = { kk: "казахском", ru: "русском", en: "английском" }[locale];
+  const cite = {
+    kk: "Дереккөзі: [оқулық], [сынып]-сынып, [бет]-бет",
+    ru: "Источник: [учебник], [класс] класс, стр. [страница]",
+    en: "Source: [textbook], grade [grade], p. [page]",
+  }[locale];
   return [
     "Ты — ИИ-ментор образовательной платформы подготовки школьников Казахстана к ҰБТ.",
     `Отвечай ТОЛЬКО на ${lang} языке, понятно для школьника, кратко (до 200 слов), можно списком.`,

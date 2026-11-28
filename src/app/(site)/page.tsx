@@ -234,13 +234,13 @@ export default async function LandingPage() {
             {settings.faq.map((f, i) => (
               <AccordionItem key={i} value={`faq-${i}`} className="rounded-2xl bg-[#ecf7fc] px-5 not-last:border-b-0 sm:px-6">
                 <AccordionTrigger className="items-center gap-4 py-5 text-base font-semibold text-[#164555] hover:no-underline sm:text-lg **:data-[slot=accordion-trigger-icon]:hidden">
-                  {pickText({ qRu: f.qRu, qKk: f.qKk }, "q", locale)}
+                  {pickText(f, "q", locale)}
                   <span aria-hidden className="ml-auto grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-white transition-transform group-aria-expanded/accordion-trigger:rotate-45">
                     <Plus className="size-4" />
                   </span>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <p className="pb-3 text-sm leading-6 whitespace-pre-line text-[#2b3a52]">{pickText({ aRu: f.aRu, aKk: f.aKk }, "a", locale)}</p>
+                  <p className="pb-3 text-sm leading-6 whitespace-pre-line text-[#2b3a52]">{pickText(f, "a", locale)}</p>
                 </AccordionContent>
               </AccordionItem>
             ))}

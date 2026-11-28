@@ -67,7 +67,7 @@ async function main() {
             data: {
               textKk: q.textKk || tr.text || "",
               explanationKk: q.explanationKk || tr.explanation || "",
-              options: opts.map((o, i) => ({ ru: o.ru, kk: o.kk || tr[`o${i}`] || "" })),
+              options: opts.map((o, i) => ({ ...o, kk: o.kk || tr[`o${i}`] || "" })),
               needsReviewKk: true,
             },
           });

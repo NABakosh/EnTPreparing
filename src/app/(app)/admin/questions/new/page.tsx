@@ -22,7 +22,7 @@ export default async function NewQuestionPage({ searchParams }: PageProps<"/admi
             id={null}
             mode="admin"
             topics={topics}
-            initial={{ topicId, textRu: "", textKk: "", options: Array.from({ length: 4 }, () => ({ ru: "", kk: "" })), correct: [], explanationRu: "", explanationKk: "", source: "", needsReviewKk: false }}
+            initial={{ topicId, textRu: "", textKk: "", textEn: "", options: Array.from({ length: 4 }, () => ({ ru: "", kk: "", en: "" })), correct: [], explanationRu: "", explanationKk: "", explanationEn: "", source: "", needsReviewKk: false }}
           />
         </Panel>
       )}

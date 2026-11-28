@@ -44,7 +44,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/teacher/r
         <BulkBar />
         <ul className="space-y-4">
           {items.map((q) => {
-            const opts = q.options as { ru: string; kk: string }[];
+            const opts = q.options as { ru: string; kk: string; en?: string }[];
+            const sfx = { ru: "Ru", kk: "Kk", en: "En" } as const;
             const correct = q.correct as number[];
             return (
               <li key={q.id} className="space-y-4 rounded-3xl border border-transparent bg-card shadow-soft p-4 sm:p-5">
@@ -56,11 +57,14 @@ export default async function ReviewPage({ searchParams }: PageProps<"/teacher/r
                   <QuestionBadges status={q.status} aiGenerated={q.aiGenerated} isDemo={q.isDemo} needsReviewKk={q.needsReviewKk} type={q.type} />
                   <span className="text-xs text-muted-foreground">{pickText(q.subject, "name", locale)} · {pickText(q.topic, "title", locale)}</span>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2">
-                  {(["ru", "kk"] as const).map((lang) => (
+                <div className="grid gap-4 md:grid-cols-3">
+                  {(["ru", "kk", "en"] as const).map((lang) => {
+                    const text = q[`text${sfx[lang]}`];
+                    const expl = q[`explanation${sfx[lang]}`];
+                    return (
                     <section key={lang} lang={lang} className="space-y-2 rounded-xl bg-muted/50 p-3" aria-label={t(`questions.${lang}`)}>
                       <div className="text-xs font-semibold text-muted-foreground uppercase">{t(`questions.${lang}`)}</div>
-                      {(lang === "ru" ? q.textRu : q.textKk) ? <Markdown className="text-sm">{lang === "ru" ? q.textRu : q.textKk}</Markdown> : <p className="text-sm text-warning">{t("questions.missingKk")}</p>}
+                      {text ? <Markdown className="text-sm">{text}</Markdown> : <p className="text-sm text-warning">{t(lang === "en" ? "questions.missingEn" : "questions.missingKk")}</p>}
                       <ol className="space-y-1 text-sm">
                         {opts.map((o, i) => (
                           <li key={i} className={cn("flex gap-2 rounded-lg px-2 py-1", correct.includes(i) && "bg-success/10 font-semibold text-success")}>
@@ -68,9 +72,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/teacher/r
                           </li>
                         ))}
                       </ol>
-                      {(lang === "ru" ? q.explanationRu : q.explanationKk) && <p className="text-xs"><span className="font-semibold">{t("student.explanation")}: </span>{lang === "ru" ? q.explanationRu : q.explanationKk}</p>}
+                      {expl && <p className="text-xs"><span className="font-semibold">{t("student.explanation")}: </span>{expl}</p>}
                     </section>
-                  ))}
+                    );
+                  })}
                 </div>
                 {q.source && <p className="text-xs text-muted-foreground">{t("questions.source")}: {q.source}</p>}
                 <div className="flex flex-wrap gap-2">

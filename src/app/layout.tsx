@@ -4,15 +4,21 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "@/components/ui/sonner";
-import { BRAND } from "@/config/site";
+import { BRAND, type Locale } from "@/config/site";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
 
-export const metadata: Metadata = {
-  title: { default: `${BRAND} — ҰБТ-ға дайындық / подготовка к ҰБТ`, template: `%s · ${BRAND}` },
-  description: "ҰБТ-ға тегін дайындық платформасы / Бесплатная платформа подготовки к ҰБТ",
+const META: Record<Locale, { tagline: string; description: string }> = {
+  kk: { tagline: "ҰБТ-ға дайындық", description: "ҰБТ-ға тегін дайындық платформасы" },
+  ru: { tagline: "подготовка к ҰБТ", description: "Бесплатная платформа подготовки к ҰБТ" },
+  en: { tagline: "UNT preparation", description: "Free platform to prepare for the UNT (Unified National Testing)" },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const m = META[(await getLocale()) as Locale] ?? META.kk;
+  return { title: { default: `${BRAND} — ${m.tagline}`, template: `%s · ${BRAND}` }, description: m.description };
+}
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f0f1f5" };
 

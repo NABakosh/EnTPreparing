@@ -13,7 +13,7 @@ export default async function NewNewsPage() {
       <Panel>
         <NewsForm
           id={null}
-          initial={{ titleRu: "", titleKk: "", excerptRu: "", excerptKk: "", bodyRu: "", bodyKk: "", coverUrl: "", publishedAt: toAlmatyLocalInput(new Date()), status: "DRAFT" }}
+          initial={{ titleRu: "", titleKk: "", titleEn: "", excerptRu: "", excerptKk: "", excerptEn: "", bodyRu: "", bodyKk: "", bodyEn: "", coverUrl: "", publishedAt: toAlmatyLocalInput(new Date()), status: "DRAFT" }}
         />
       </Panel>
     </div>

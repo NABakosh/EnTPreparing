@@ -4,7 +4,7 @@ import { AppError } from "@/server/errors";
 import type { CurrentUser } from "@/server/auth/current";
 import { maxPointsFor, scoreAnswer } from "@/config/scoring";
 import type { Locale } from "@/config/site";
-import { pickOption, pickText, type LocalizedOption } from "@/server/lib/i18n-fields";
+import { pick, pickOption, pickText, type LocalizedOption } from "@/server/lib/i18n-fields";
 import { getModuleThreshold } from "./settings";
 
 export type Item = { id: string; section: string };
@@ -40,12 +40,11 @@ async function ownAttempt(actor: CurrentUser, attemptId: string) {
 /** Вопрос для показа ученику — без верных ответов. */
 export function publicQuestion(q: Question, locale: Locale) {
   const opts = (q.options as LocalizedOption[]) ?? [];
-  const textKk = q.textKk?.trim();
   return {
     id: q.id,
     type: q.type,
     text: pickText(q, "text", locale),
-    kkMissing: locale === "kk" && !textKk,
+    kkMissing: locale !== "ru" && pick(q, "text", locale).fallback,
     options: opts.map((o) => pickOption(o, locale)),
     isDemo: q.isDemo,
   };
@@ -107,7 +106,7 @@ export async function getAttemptForRun(actor: CurrentUser, attemptId: string, lo
       // в тестах по темам уже отвеченные вопросы показываем с разбором
       return { section: i.section, ...(answered ? revealedQuestion(q, locale) : publicQuestion(q, locale)) };
     });
-  const topic = a.topicId ? await prisma.topic.findUnique({ where: { id: a.topicId }, select: { titleRu: true, titleKk: true } }) : null;
+  const topic = a.topicId ? await prisma.topic.findUnique({ where: { id: a.topicId }, select: { titleRu: true, titleKk: true, titleEn: true } }) : null;
   return { attempt: a, questions, answers, topicTitle: topic ? pickText(topic, "title", locale) : null };
 }
 

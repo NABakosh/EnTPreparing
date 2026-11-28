@@ -38,7 +38,7 @@ export async function listQuestions(actor: CurrentUser, f: QuestionFilters) {
       orderBy: { updatedAt: "desc" },
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      include: { topic: { select: { titleRu: true, titleKk: true } }, subject: { select: { nameRu: true, nameKk: true } } },
+      include: { topic: { select: { titleRu: true, titleKk: true, titleEn: true } }, subject: { select: { nameRu: true, nameKk: true, nameEn: true } } },
     }),
     prisma.question.count({ where }),
   ]);
@@ -55,7 +55,7 @@ export async function reviewQueue(actor: CurrentUser, subjectId?: string, page =
       orderBy: { createdAt: "asc" },
       skip: (Math.max(1, page) - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      include: { topic: { select: { titleRu: true, titleKk: true } }, subject: { select: { nameRu: true, nameKk: true } } },
+      include: { topic: { select: { titleRu: true, titleKk: true, titleEn: true } }, subject: { select: { nameRu: true, nameKk: true, nameEn: true } } },
     }),
     prisma.question.count({ where }),
   ]);
@@ -70,17 +70,19 @@ export async function getQuestion(actor: CurrentUser, id: string) {
   return q;
 }
 
-const optionSchema = z.object({ ru: z.string().trim().max(1000), kk: z.string().trim().max(1000).default("") });
+const optionSchema = z.object({ ru: z.string().trim().max(1000), kk: z.string().trim().max(1000).default(""), en: z.string().trim().max(1000).optional() });
 
 export const questionSchema = z
   .object({
     topicId: z.string().min(1),
     textRu: z.string().trim().min(1).max(10_000),
     textKk: z.string().trim().max(10_000).default(""),
+    textEn: z.string().trim().max(10_000).optional(),
     options: z.array(optionSchema).min(2).max(8),
     correct: z.array(z.number().int().min(0)).min(1),
     explanationRu: z.string().trim().max(10_000).default(""),
     explanationKk: z.string().trim().max(10_000).default(""),
+    explanationEn: z.string().trim().max(10_000).optional(),
     source: z.string().trim().max(300).nullable().optional(),
     needsReviewKk: z.boolean().default(false),
   })
@@ -93,11 +95,13 @@ function normalize(d: z.infer<typeof questionSchema>) {
     topicId: d.topicId,
     textRu: d.textRu,
     textKk: d.textKk,
+    textEn: d.textEn,
     options: d.options,
     correct,
     type: correct.length > 1 ? ("MULTIPLE" as const) : ("SINGLE" as const),
     explanationRu: d.explanationRu,
     explanationKk: d.explanationKk,
+    explanationEn: d.explanationEn,
     source: d.source || null,
     needsReviewKk: d.needsReviewKk,
   };

@@ -51,7 +51,7 @@ export async function studentStats(actor: CurrentUser, studentId: string, locale
       where: { userId: studentId, status: "FINISHED" },
       orderBy: { finishedAt: "desc" },
       take: 10,
-      select: { id: true, kind: true, score: true, maxScore: true, finishedAt: true, durationSec: true, topic: { select: { titleRu: true, titleKk: true } } },
+      select: { id: true, kind: true, score: true, maxScore: true, finishedAt: true, durationSec: true, topic: { select: { titleRu: true, titleKk: true, titleEn: true } } },
     }),
     aggregateBy("subjectId", [studentId]),
     prisma.subject.findMany({ orderBy: [{ mandatory: "desc" }, { order: "asc" }] }),

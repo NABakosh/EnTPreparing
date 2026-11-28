@@ -31,8 +31,8 @@ export default async function AdminQuestionPage({ params }: PageProps<"/admin/qu
           mode="admin"
           topics={topics}
           initial={{
-            topicId: q.topicId, textRu: q.textRu, textKk: q.textKk, options: q.options as { ru: string; kk: string }[], correct: q.correct as number[],
-            explanationRu: q.explanationRu, explanationKk: q.explanationKk, source: q.source ?? "", needsReviewKk: q.needsReviewKk,
+            topicId: q.topicId, textRu: q.textRu, textKk: q.textKk, textEn: q.textEn, options: q.options as { ru: string; kk: string; en?: string }[], correct: q.correct as number[],
+            explanationRu: q.explanationRu, explanationKk: q.explanationKk, explanationEn: q.explanationEn, source: q.source ?? "", needsReviewKk: q.needsReviewKk,
           }}
         />
       </Panel>

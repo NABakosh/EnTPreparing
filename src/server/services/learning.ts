@@ -35,7 +35,7 @@ export async function subjectsWithProgress(userId: string) {
     const done = topicIds.filter((id) => pm.get(id)?.completed).length;
     const attempted = topicIds.filter((id) => pm.has(id));
     const avg = attempted.length ? Math.round(attempted.reduce((a, id) => a + (pm.get(id)?.bestPercent ?? 0), 0) / attempted.length) : 0;
-    return { id: s.id, slug: s.slug, nameRu: s.nameRu, nameKk: s.nameKk, mandatory: s.mandatory, total: topicIds.length, done, avg, inProgram: program.ids.includes(s.id) };
+    return { id: s.id, slug: s.slug, nameRu: s.nameRu, nameKk: s.nameKk, nameEn: s.nameEn, mandatory: s.mandatory, total: topicIds.length, done, avg, inProgram: program.ids.includes(s.id) };
   });
 }
 
@@ -48,7 +48,7 @@ export async function subjectTree(subjectId: string, userId: string) {
         include: {
           topics: {
             orderBy: { order: "asc" },
-            select: { id: true, titleRu: true, titleKk: true, grade: true, _count: { select: { questions: { where: { status: "PUBLISHED" } } } } },
+            select: { id: true, titleRu: true, titleKk: true, titleEn: true, grade: true, _count: { select: { questions: { where: { status: "PUBLISHED" } } } } },
           },
         },
       },
@@ -118,8 +118,10 @@ export async function programCompletion(userId: string) {
     id: m.id,
     titleRu: m.titleRu,
     titleKk: m.titleKk,
+    titleEn: m.titleEn,
     subjectRu: m.subject.nameRu,
     subjectKk: m.subject.nameKk,
+    subjectEn: m.subject.nameEn,
     total: m.topics.length,
     done: m.topics.filter((t) => done.has(t.id)).length,
   }));

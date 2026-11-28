@@ -26,7 +26,8 @@ export default async function AdminTopicPage({ params }: PageProps<"/admin/conte
         <TopicForm
           id={tp.id}
           initial={{
-            titleRu: tp.titleRu, titleKk: tp.titleKk, theoryRu: tp.theoryRu, theoryKk: tp.theoryKk, summaryRu: tp.summaryRu, summaryKk: tp.summaryKk,
+            titleRu: tp.titleRu, titleKk: tp.titleKk, titleEn: tp.titleEn, theoryRu: tp.theoryRu, theoryKk: tp.theoryKk, theoryEn: tp.theoryEn,
+            summaryRu: tp.summaryRu, summaryKk: tp.summaryKk, summaryEn: tp.summaryEn,
             grade: tp.grade ? String(tp.grade) : "", sourceBook: tp.sourceBook ?? "", sourcePages: tp.sourcePages ?? "", order: tp.order, needsReviewKk: tp.needsReviewKk,
           }}
         />

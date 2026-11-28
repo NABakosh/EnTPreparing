@@ -15,7 +15,7 @@ export async function examOverview(userId: string, locale: Locale) {
     take: 20,
     select: { id: true, score: true, maxScore: true, finishedAt: true, durationSec: true, profilePair: { include: { subject1: true, subject2: true } } },
   });
-  const pairName = (p: { subject1: { nameRu: string; nameKk: string }; subject2: { nameRu: string; nameKk: string } }) =>
+  const pairName = (p: { subject1: { nameRu: string; nameKk: string; nameEn: string }; subject2: { nameRu: string; nameKk: string; nameEn: string } }) =>
     `${pickText(p.subject1, "name", locale)} — ${pickText(p.subject2, "name", locale)}`;
 
   if (!template) return { template: null, pairs: [], history: [] };

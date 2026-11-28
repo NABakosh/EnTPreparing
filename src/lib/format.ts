@@ -1,10 +1,10 @@
-import type { Locale } from "@/config/site";
+import { LOCALE_TAG, type Locale } from "@/config/site";
 
 const TZ = "Asia/Almaty";
 
 export function fmtDate(d: Date | string, locale: Locale, withTime = false): string {
   const date = typeof d === "string" ? new Date(d) : d;
-  return date.toLocaleString(locale === "kk" ? "kk-KZ" : "ru-RU", {
+  return date.toLocaleString(LOCALE_TAG[locale], {
     day: "numeric",
     month: "long",
     year: "numeric",

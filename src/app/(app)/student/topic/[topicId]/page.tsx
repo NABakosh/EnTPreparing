@@ -29,7 +29,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topic/[t
         {pickText(topic.module.subject, "name", locale)} · {pickText(topic.module, "title", locale)}
       </Link>
       <h1 className="text-2xl leading-tight font-bold sm:text-3xl">{pickText(topic, "title", locale)}</h1>
-      {(theory.fallback || summary.fallback || topic.needsReviewKk) && <p className="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">{t("common.kkMissing")}</p>}
+      {(theory.fallback || summary.fallback || (locale === "kk" && topic.needsReviewKk)) && <p className="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">{t("common.kkMissing")}</p>}
 
       {topic.aiGenerated && (
         <p className="flex gap-2 rounded-xl border border-primary/20 bg-secondary px-3 py-2 text-sm text-secondary-foreground">

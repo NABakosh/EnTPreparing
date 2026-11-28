@@ -55,7 +55,7 @@ export function SettingsForm({ initial, ubtLocal }: { initial: SiteSettings; ubt
       </Panel>
       <Panel title={t("admin.contacts")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          {(["email", "phone", "addressRu", "addressKk"] as const).map((k) => (
+          {(["email", "phone", "addressRu", "addressKk", "addressEn"] as const).map((k) => (
             <div key={k} className="space-y-2">
               <Label htmlFor={`s-${k}`}>{t(`admin.${k}`)}</Label>
               <Input id={`s-${k}`} value={s.contacts[k]} onChange={(e) => setS({ ...s, contacts: { ...s.contacts, [k]: e.target.value } })} />
@@ -68,13 +68,13 @@ export function SettingsForm({ initial, ubtLocal }: { initial: SiteSettings; ubt
           {s.faq.map((f, i) => (
             <li key={i} className="space-y-3 rounded-xl border p-3">
               <div className="grid gap-3 sm:grid-cols-2">
-                {(["qRu", "qKk"] as const).map((k) => (
+                {(["qRu", "qKk", "qEn"] as const).map((k) => (
                   <div key={k} className="space-y-1">
                     <Label htmlFor={`faq-${i}-${k}`}>{t(`admin.faq${k[0].toUpperCase()}${k.slice(1)}` as "admin.faqQRu")}</Label>
                     <Input id={`faq-${i}-${k}`} value={f[k]} required={k === "qRu"} onChange={(e) => setFaq(s.faq.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />
                   </div>
                 ))}
-                {(["aRu", "aKk"] as const).map((k) => (
+                {(["aRu", "aKk", "aEn"] as const).map((k) => (
                   <div key={k} className="space-y-1">
                     <Label htmlFor={`faq-${i}-${k}`}>{t(`admin.faq${k[0].toUpperCase()}${k.slice(1)}` as "admin.faqARu")}</Label>
                     <Textarea id={`faq-${i}-${k}`} rows={3} value={f[k]} required={k === "aRu"} onChange={(e) => setFaq(s.faq.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))} />
@@ -95,7 +95,7 @@ export function SettingsForm({ initial, ubtLocal }: { initial: SiteSettings; ubt
             </li>
           ))}
         </ol>
-        <Button type="button" variant="outline" className="mt-4" onClick={() => setFaq([...s.faq, { qRu: "", qKk: "", aRu: "", aKk: "" }])}>
+        <Button type="button" variant="outline" className="mt-4" onClick={() => setFaq([...s.faq, { qRu: "", qKk: "", qEn: "", aRu: "", aKk: "", aEn: "" }])}>
           <Plus aria-hidden /> {t("admin.faqAdd")}
         </Button>
       </Panel>

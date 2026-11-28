@@ -51,23 +51,23 @@ enum SectionSlot {
 }
 
 model User {
-  id                 String    @id @default(cuid())
-  login              String    @unique
+  id                 String       @id @default(cuid())
+  login              String       @unique
   passwordHash       String
   fullName           String
   role               Role
   subject            String? // предмет учителя (свободный текст)
   classId            String? // класс ученика
-  class              Class?    @relation("ClassStudents", fields: [classId], references: [id], onDelete: SetNull)
-  teachingClasses    Class[]   @relation("ClassTeachers")
+  class              Class?       @relation("ClassStudents", fields: [classId], references: [id], onDelete: SetNull)
+  teachingClasses    Class[]      @relation("ClassTeachers")
   profilePairId      String?
   profilePair        ProfilePair? @relation(fields: [profilePairId], references: [id], onDelete: SetNull)
-  mustChangePassword Boolean   @default(true)
-  sessionVersion     Int       @default(0) // увеличивается при смене/сбросе пароля — старые JWT недействительны
-  active             Boolean   @default(true)
+  mustChangePassword Boolean      @default(true)
+  sessionVersion     Int          @default(0) // увеличивается при смене/сбросе пароля — старые JWT недействительны
+  active             Boolean      @default(true)
   lastLoginAt        DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 
   children      ParentChild[]   @relation("ParentLinks")
   parents       ParentChild[]   @relation("ChildLinks")
@@ -103,13 +103,14 @@ model Subject {
   slug      String     @unique
   nameRu    String
   nameKk    String
+  nameEn    String     @default("")
   mandatory Boolean    @default(false) // обязательный предмет ҰБТ
   order     Int        @default(0)
   modules   Module[]
   questions Question[]
 
-  pairsAsFirst  ProfilePair[]  @relation("PairFirst")
-  pairsAsSecond ProfilePair[]  @relation("PairSecond")
+  pairsAsFirst  ProfilePair[] @relation("PairFirst")
+  pairsAsSecond ProfilePair[] @relation("PairSecond")
   sections      ExamSection[]
 }
 
@@ -119,6 +120,7 @@ model Module {
   subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   titleRu   String
   titleKk   String
+  titleEn   String  @default("")
   order     Int     @default(0)
   topics    Topic[]
 
@@ -126,19 +128,22 @@ model Module {
 }
 
 model Topic {
-  id          String  @id @default(cuid())
-  moduleId    String
-  module      Module  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  titleRu     String
-  titleKk     String
-  theoryRu    String  @default("")
-  theoryKk    String  @default("")
-  summaryRu   String  @default("")
-  summaryKk   String  @default("")
-  grade       Int?
-  sourceBook  String?
-  sourcePages String?
-  order       Int     @default(0)
+  id            String  @id @default(cuid())
+  moduleId      String
+  module        Module  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  titleRu       String
+  titleKk       String
+  titleEn       String  @default("")
+  theoryRu      String  @default("")
+  theoryKk      String  @default("")
+  theoryEn      String  @default("")
+  summaryRu     String  @default("")
+  summaryKk     String  @default("")
+  summaryEn     String  @default("")
+  grade         Int?
+  sourceBook    String?
+  sourcePages   String?
+  order         Int     @default(0)
   needsReviewKk Boolean @default(false)
   aiGenerated   Boolean @default(false) // тема и конспект созданы ИИ (scripts/build-curriculum.ts)
 
@@ -157,13 +162,15 @@ model Question {
   subject       Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   textRu        String
   textKk        String         @default("")
-  /// [{ "ru": string, "kk": string }]
+  textEn        String         @default("")
+  /// [{ "ru": string, "kk": string, "en"?: string }]
   options       Json
   /// индексы верных вариантов: number[]
   correct       Json
   type          QuestionType   @default(SINGLE)
   explanationRu String         @default("")
   explanationKk String         @default("")
+  explanationEn String         @default("")
   status        QuestionStatus @default(DRAFT)
   source        String?
   aiGenerated   Boolean        @default(false)
@@ -199,6 +206,7 @@ model ExamTemplate {
   slug        String        @unique
   nameRu      String
   nameKk      String
+  nameEn      String        @default("")
   durationMin Int           @default(240)
   active      Boolean       @default(true)
   sections    ExamSection[]
@@ -206,15 +214,15 @@ model ExamTemplate {
 }
 
 model ExamSection {
-  id             String       @id @default(cuid())
-  templateId     String
-  template       ExamTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  slot           SectionSlot
-  subjectId      String? // для FIXED
-  subject        Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
-  singleCount    Int // заданий с одним ответом
-  multipleCount  Int          @default(0) // заданий с несколькими ответами
-  order          Int          @default(0)
+  id            String       @id @default(cuid())
+  templateId    String
+  template      ExamTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  slot          SectionSlot
+  subjectId     String? // для FIXED
+  subject       Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  singleCount   Int // заданий с одним ответом
+  multipleCount Int          @default(0) // заданий с несколькими ответами
+  order         Int          @default(0)
 }
 
 model Attempt {
@@ -301,10 +309,13 @@ model News {
   slug        String     @unique
   titleRu     String
   titleKk     String
+  titleEn     String     @default("")
   excerptRu   String     @default("")
   excerptKk   String     @default("")
+  excerptEn   String     @default("")
   bodyRu      String     @default("")
   bodyKk      String     @default("")
+  bodyEn      String     @default("")
   coverUrl    String?
   status      NewsStatus @default(DRAFT)
   publishedAt DateTime   @default(now())
@@ -330,16 +341,16 @@ model Setting {
 }
 
 model BookChunk {
-  id       String  @id @default(cuid())
-  grade    Int
-  subject  String
-  book     String
-  part     Int?
-  chapter  String?
-  page     Int?
-  text     String
+  id      String                   @id @default(cuid())
+  grade   Int
+  subject String
+  book    String
+  part    Int?
+  chapter String?
+  page    Int?
+  text    String
   /// генерируемая колонка to_tsvector('russian', text), см. миграцию
-  tsv      Unsupported("tsvector")?
+  tsv     Unsupported("tsvector")?
 
   @@index([grade, subject])
   @@index([tsv], type: Gin)

@@ -132,6 +132,8 @@ export async function renderCertificatePdf(c: CertData): Promise<Uint8Array> {
     const lower = (s: string) => s.toLocaleLowerCase("ru-RU");
     const kkCourse = pair ? `${lower(pair.subject1.nameKk)} және ${lower(pair.subject2.nameKk)} пәндері бойынша ` : "";
     const ruCourse = pair ? ` по предметам «${pair.subject1.nameRu}» и «${pair.subject2.nameRu}»` : "";
+    const enS = (x: { nameEn: string; nameRu: string }) => x.nameEn || x.nameRu;
+    const enCourse = pair ? ` in ${enS(pair.subject1)} and ${enS(pair.subject2)}` : "";
     const kk =
       `«${BRAND}» платформасында ${kkCourse}ҰБТ-ға дайындық оқу курсын толық аяқтағанын растайды. ` +
       "Курс барысында білім алушы аталған пәндер бойынша білімін жетілдіріп, теориялық және практикалық тапсырмаларды орындау дағдыларын дамытты. " +
@@ -139,15 +141,21 @@ export async function renderCertificatePdf(c: CertData): Promise<Uint8Array> {
     const ru =
       `Подтверждает полное прохождение курса подготовки к ҰБТ${ruCourse} на платформе «${BRAND}». ` +
       "Выдан для представления в высшие учебные заведения как подтверждение окончания курса.";
+    const en =
+      `Certifies full completion of the UNT preparation course${enCourse} on the «${BRAND}» platform. ` +
+      "Issued for submission to higher education institutions as proof of course completion.";
     let y = H - 356;
     for (const line of wrap(kk, serif, 15.5, W - 110)) {
       center(line, y, 15.5, serif);
       y -= 22;
     }
     y -= 4;
-    for (const line of wrap(ru, font, 9.5, W - 150)) {
-      center(line, y, 9.5, font, muted);
-      y -= 14;
+    for (const text of [ru, en]) {
+      for (const line of wrap(text, font, 9.5, W - 150)) {
+        center(line, y, 9.5, font, muted);
+        y -= 14;
+      }
+      y -= 2;
     }
     // Место для живой подписи и печати
         page.drawLine({ start: { x: 205, y: signY }, end: { x: 390, y: signY }, thickness: 1, color: blue });
@@ -159,10 +167,10 @@ export async function renderCertificatePdf(c: CertData): Promise<Uint8Array> {
   const date = c.issuedAt.toLocaleDateString("ru-RU", { timeZone: "Asia/Almaty" });
   const numberY = scan ? 92 : signY - 80;
   center(`№ ${c.number}`, numberY, 10.5, font);
-  center(`Берілген күні / Дата выдачи: ${date}`, numberY - 15, 9, font, muted);
+  center(`Берілген күні / Дата выдачи / Date of issue: ${date}`, numberY - 15, 9, font, muted);
   const qr = await QRCode.toBuffer(url, { type: "png", margin: 2, width: 300, errorCorrectionLevel: "M" });
   page.drawImage(await pdf.embedPng(qr), { x: W - 40 - 88, y: scan ? 54 : 64, width: 88, height: 88 });
-  const label = "Тексеру / Проверка";
+  const label = "Тексеру / Проверка / Verify";
   page.drawText(label, { x: W - 84 - font.widthOfTextAtSize(label, 8) / 2, y: scan ? 42 : 52, size: 8, font, color: muted });
 
   return pdf.save();

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { SITE_NAME, type Locale } from "@/config/site";
+import { pickText } from "@/server/lib/i18n-fields";
 import { getSettings } from "@/server/services/settings";
 import { Logo } from "./logo";
 import { SocialLinks } from "./socials";
@@ -10,7 +11,7 @@ export async function SiteFooter() {
   const t = await getTranslations();
   const locale = (await getLocale()) as Locale;
   const s = await getSettings();
-  const address = locale === "kk" ? s.contacts.addressKk || s.contacts.addressRu : s.contacts.addressRu || s.contacts.addressKk;
+  const address = pickText(s.contacts, "address", locale);
   const hasSocials = Object.values(s.socials).some(Boolean);
   const hasContacts = Boolean(s.contacts.phone || s.contacts.email || address);
   const links = [

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Newspaper } from "lucide-react";
 import type { News } from "@prisma/client";
-import type { Locale } from "@/config/site";
+import { LOCALE_TAG, type Locale } from "@/config/site";
 import { pickText } from "@/server/lib/i18n-fields";
 
 export function NewsCard({ news, locale }: { news: News; locale: Locale }) {
@@ -19,7 +19,7 @@ export function NewsCard({ news, locale }: { news: News; locale: Locale }) {
       )}
       <div className="flex flex-1 flex-col gap-2 p-5">
         <time dateTime={news.publishedAt.toISOString()} className="text-xs font-medium text-muted-foreground">
-          {news.publishedAt.toLocaleDateString(locale === "kk" ? "kk-KZ" : "ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Almaty" })}
+          {news.publishedAt.toLocaleDateString(LOCALE_TAG[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Almaty" })}
         </time>
         <h3 className="text-lg leading-snug font-bold">
           <Link href={`/news/${news.slug}`} className="after:absolute-none hover:text-primary focus-visible:outline-none focus-visible:underline">

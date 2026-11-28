@@ -15,6 +15,7 @@
     "ingest-books": "tsx scripts/ingest-books.ts",
     "generate-questions": "tsx scripts/generate-questions.ts",
     "translate-kk": "tsx scripts/translate-kk.ts",
+    "translate-en": "tsx scripts/translate-en.ts",
     "test": "vitest run",
     "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "build-curriculum": "tsx scripts/build-curriculum.ts"

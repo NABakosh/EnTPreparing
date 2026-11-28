@@ -8,6 +8,8 @@ export const faqItemSchema = z.object({
   qKk: z.string().trim().max(500).default(""),
   aRu: z.string().trim().min(1).max(3000),
   aKk: z.string().trim().max(3000).default(""),
+  qEn: z.string().trim().max(500).default(""),
+  aEn: z.string().trim().max(3000).default(""),
 });
 export type FaqItem = z.infer<typeof faqItemSchema>;
 
@@ -26,6 +28,7 @@ export const settingsSchema = z.object({
     phone: z.string().trim().max(100).default(""),
     addressRu: z.string().trim().max(300).default(""),
     addressKk: z.string().trim().max(300).default(""),
+    addressEn: z.string().trim().max(300).default(""),
   }),
   faq: z.array(faqItemSchema).max(50),
 });
@@ -35,7 +38,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ubtDate: "2027-05-20T09:00:00+05:00",
   moduleThreshold: 60,
   socials: { instagram: "", telegram: "", youtube: "", tiktok: "", whatsapp: "" },
-  contacts: { email: "", phone: "", addressRu: "", addressKk: "" },
+  contacts: { email: "", phone: "", addressRu: "", addressKk: "", addressEn: "" },
   faq: [],
 };
 

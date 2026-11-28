@@ -19,7 +19,8 @@ export default async function EditNewsPage({ params }: PageProps<"/admin/news/[i
         <NewsForm
           id={n.id}
           initial={{
-            titleRu: n.titleRu, titleKk: n.titleKk, excerptRu: n.excerptRu, excerptKk: n.excerptKk, bodyRu: n.bodyRu, bodyKk: n.bodyKk,
+            titleRu: n.titleRu, titleKk: n.titleKk, titleEn: n.titleEn, excerptRu: n.excerptRu, excerptKk: n.excerptKk, excerptEn: n.excerptEn,
+            bodyRu: n.bodyRu, bodyKk: n.bodyKk, bodyEn: n.bodyEn,
             coverUrl: n.coverUrl ?? "", publishedAt: toAlmatyLocalInput(n.publishedAt), status: n.status,
           }}
         />

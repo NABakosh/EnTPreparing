@@ -27,7 +27,7 @@ function useSubmit() {
   return { pending, submit };
 }
 
-export type SubjectValue = { slug: string; nameRu: string; nameKk: string; mandatory: boolean; order: number };
+export type SubjectValue = { slug: string; nameRu: string; nameKk: string; nameEn: string; mandatory: boolean; order: number };
 
 export function SubjectForm({ id, initial }: { id: string | null; initial?: SubjectValue }) {
   const t = useTranslations();
@@ -41,7 +41,7 @@ export function SubjectForm({ id, initial }: { id: string | null; initial?: Subj
         const form = e.currentTarget;
         const fd = new FormData(form);
         submit(
-          () => saveSubjectAction(id, { slug: fd.get("slug"), nameRu: fd.get("nameRu"), nameKk: fd.get("nameKk"), mandatory: fd.get("mandatory") === "on", order: fd.get("order") }),
+          () => saveSubjectAction(id, { slug: fd.get("slug"), nameRu: fd.get("nameRu"), nameKk: fd.get("nameKk"), nameEn: fd.get("nameEn"), mandatory: fd.get("mandatory") === "on", order: fd.get("order") }),
           () => !id && form.reset(),
         );
       }}
@@ -53,6 +53,10 @@ export function SubjectForm({ id, initial }: { id: string | null; initial?: Subj
       <div className="space-y-1.5">
         <Label htmlFor={`s-nameKk-${fid}`}>{t("content.nameKk")}</Label>
         <Input id={`s-nameKk-${fid}`} name="nameKk" defaultValue={initial?.nameKk} maxLength={100} />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`s-nameEn-${fid}`}>{t("content.nameEn")}</Label>
+        <Input id={`s-nameEn-${fid}`} name="nameEn" defaultValue={initial?.nameEn} maxLength={100} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`s-slug-${fid}`}>{t("content.slug")}</Label>
@@ -73,18 +77,18 @@ export function SubjectForm({ id, initial }: { id: string | null; initial?: Subj
   );
 }
 
-export function ModuleForm({ id, subjectId, initial }: { id: string | null; subjectId?: string; initial?: { titleRu: string; titleKk: string; order: number } }) {
+export function ModuleForm({ id, subjectId, initial }: { id: string | null; subjectId?: string; initial?: { titleRu: string; titleKk: string; titleEn: string; order: number } }) {
   const t = useTranslations();
   const { pending, submit } = useSubmit();
   const fid = id ?? "new";
   return (
     <form
-      className="grid gap-3 sm:grid-cols-[1fr_1fr_100px_auto] sm:items-end"
+      className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_100px_auto] sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
         const fd = new FormData(form);
-        submit(() => saveModuleAction(id, subjectId ?? null, { titleRu: fd.get("titleRu"), titleKk: fd.get("titleKk"), order: fd.get("order") }), () => !id && form.reset());
+        submit(() => saveModuleAction(id, subjectId ?? null, { titleRu: fd.get("titleRu"), titleKk: fd.get("titleKk"), titleEn: fd.get("titleEn"), order: fd.get("order") }), () => !id && form.reset());
       }}
     >
       <div className="space-y-1.5">
@@ -94,6 +98,10 @@ export function ModuleForm({ id, subjectId, initial }: { id: string | null; subj
       <div className="space-y-1.5">
         <Label htmlFor={`m-kk-${fid}`}>{t("content.titleKk")}</Label>
         <Input id={`m-kk-${fid}`} name="titleKk" defaultValue={initial?.titleKk} maxLength={200} />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`m-en-${fid}`}>{t("content.titleEn")}</Label>
+        <Input id={`m-en-${fid}`} name="titleEn" defaultValue={initial?.titleEn} maxLength={200} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`m-order-${fid}`}>{t("content.order")}</Label>
@@ -110,12 +118,12 @@ export function NewTopicForm({ moduleId }: { moduleId: string }) {
   const { pending, submit } = useSubmit();
   return (
     <form
-      className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         submit(
-          () => createTopicAction(moduleId, { titleRu: fd.get("titleRu"), titleKk: fd.get("titleKk"), order: 99 }),
+          () => createTopicAction(moduleId, { titleRu: fd.get("titleRu"), titleKk: fd.get("titleKk"), titleEn: fd.get("titleEn"), order: 99 }),
           (d) => router.push(`/admin/content/topic/${(d as { id: string }).id}`),
         );
       }}
@@ -128,13 +136,18 @@ export function NewTopicForm({ moduleId }: { moduleId: string }) {
         <Label htmlFor={`t-kk-${moduleId}`}>{t("content.titleKk")}</Label>
         <Input id={`t-kk-${moduleId}`} name="titleKk" maxLength={200} />
       </div>
+      <div className="space-y-1.5">
+        <Label htmlFor={`t-en-${moduleId}`}>{t("content.titleEn")}</Label>
+        <Input id={`t-en-${moduleId}`} name="titleEn" maxLength={200} />
+      </div>
       <Button type="submit" variant="outline" disabled={pending}>{t("content.newTopic")}</Button>
     </form>
   );
 }
 
 export type TopicValue = {
-  titleRu: string; titleKk: string; theoryRu: string; theoryKk: string; summaryRu: string; summaryKk: string;
+  titleRu: string; titleKk: string; titleEn: string; theoryRu: string; theoryKk: string; theoryEn: string;
+  summaryRu: string; summaryKk: string; summaryEn: string;
   grade: string; sourceBook: string; sourcePages: string; order: number; needsReviewKk: boolean;
 };
 
@@ -161,13 +174,16 @@ export function TopicForm({ id, initial }: { id: string; initial: TopicValue }) 
         submit(() => updateTopicAction(id, { ...v, grade: v.grade ? Number(v.grade) : null }));
       }}
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         {field("titleRu", t("content.titleRu"))}
         {field("titleKk", t("content.titleKk"))}
+        {field("titleEn", t("content.titleEn"))}
         {field("summaryRu", t("content.summaryRu"), 3)}
         {field("summaryKk", t("content.summaryKk"), 3)}
+        {field("summaryEn", t("content.summaryEn"), 3)}
         {field("theoryRu", t("content.theoryRu"), 16)}
         {field("theoryKk", t("content.theoryKk"), 16)}
+        {field("theoryEn", t("content.theoryEn"), 16)}
       </div>
       <p className="text-xs text-muted-foreground">{t("content.markdownHint")}</p>
       <div className="grid gap-4 sm:grid-cols-4">

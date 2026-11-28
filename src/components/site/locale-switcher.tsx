@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { setLocale } from "@/app/actions/locale";
-import { LOCALES } from "@/config/site";
+import { LOCALE_LABEL, LOCALES } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 export function LocaleSwitcher({ className }: { className?: string }) {
@@ -32,7 +32,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             locale === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {l === "kk" ? "ҚАЗ" : "РУС"}
+          {LOCALE_LABEL[l]}
         </button>
       ))}
     </div>

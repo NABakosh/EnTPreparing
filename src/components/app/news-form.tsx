@@ -14,7 +14,8 @@ import { fromAlmatyLocalInput } from "@/lib/datetime-local";
 import { RichTextEditor } from "./rich-text-editor";
 
 export type NewsFormValue = {
-  titleRu: string; titleKk: string; excerptRu: string; excerptKk: string; bodyRu: string; bodyKk: string;
+  titleRu: string; titleKk: string; titleEn: string; excerptRu: string; excerptKk: string; excerptEn: string;
+  bodyRu: string; bodyKk: string; bodyEn: string;
   coverUrl: string; publishedAt: string; status: "DRAFT" | "PUBLISHED" | "HIDDEN";
 };
 
@@ -39,14 +40,14 @@ export function NewsForm({ id, initial }: { id: string | null; initial: NewsForm
         });
       }}
     >
-      <div className="grid gap-4 md:grid-cols-2">
-        {(["titleRu", "titleKk"] as const).map((k) => (
+      <div className="grid gap-4 md:grid-cols-3">
+        {(["titleRu", "titleKk", "titleEn"] as const).map((k) => (
           <div key={k} className="space-y-2">
             <Label htmlFor={`n-${k}`}>{t(`admin.${k}`)}</Label>
             <Input id={`n-${k}`} value={v[k]} onChange={set(k)} required={k === "titleRu"} maxLength={200} />
           </div>
         ))}
-        {(["excerptRu", "excerptKk"] as const).map((k) => (
+        {(["excerptRu", "excerptKk", "excerptEn"] as const).map((k) => (
           <div key={k} className="space-y-2">
             <Label htmlFor={`n-${k}`}>{t(`admin.${k}`)}</Label>
             <Textarea id={`n-${k}`} value={v[k]} onChange={set(k)} maxLength={500} rows={3} />
@@ -55,6 +56,7 @@ export function NewsForm({ id, initial }: { id: string | null; initial: NewsForm
       </div>
       <RichTextEditor id="n-bodyRu" label={t("admin.bodyRu")} value={initial.bodyRu} onChange={(h) => setV((s) => ({ ...s, bodyRu: h }))} />
       <RichTextEditor id="n-bodyKk" label={t("admin.bodyKk")} value={initial.bodyKk} onChange={(h) => setV((s) => ({ ...s, bodyKk: h }))} />
+      <RichTextEditor id="n-bodyEn" label={t("admin.bodyEn")} value={initial.bodyEn} onChange={(h) => setV((s) => ({ ...s, bodyEn: h }))} />
       <div className="grid gap-4 md:grid-cols-3">
         <div className="space-y-2 md:col-span-3">
           <Label htmlFor="n-cover">{t("admin.coverUrl")}</Label>

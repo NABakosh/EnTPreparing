@@ -25,7 +25,7 @@ export default async function AdminSubjectPage({ params }: PageProps<"/admin/con
       <Link href="/admin/content" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("content.title")}</Link>
       <PageHeader title={pickText(s, "name", locale)} />
       <Panel title={t("content.editSubject")}>
-        <SubjectForm id={s.id} initial={{ slug: s.slug, nameRu: s.nameRu, nameKk: s.nameKk, mandatory: s.mandatory, order: s.order }} />
+        <SubjectForm id={s.id} initial={{ slug: s.slug, nameRu: s.nameRu, nameKk: s.nameKk, nameEn: s.nameEn, mandatory: s.mandatory, order: s.order }} />
         <div className="mt-4 border-t pt-4">
           <ActionButton action={deleteSubjectAction.bind(null, s.id)} confirm={t("content.confirmDeleteSubject")} variant="destructive">{t("common.delete")}</ActionButton>
         </div>
@@ -35,7 +35,7 @@ export default async function AdminSubjectPage({ params }: PageProps<"/admin/con
           <details>
             <summary className="cursor-pointer text-lg font-semibold">{i + 1}. {pickText(m, "title", locale)}</summary>
             <div className="mt-4 space-y-3 border-t pt-4">
-              <ModuleForm id={m.id} initial={{ titleRu: m.titleRu, titleKk: m.titleKk, order: m.order }} />
+              <ModuleForm id={m.id} initial={{ titleRu: m.titleRu, titleKk: m.titleKk, titleEn: m.titleEn, order: m.order }} />
               <ActionButton action={deleteModuleAction.bind(null, m.id)} confirm={t("content.confirmDeleteModule")} variant="destructive">{t("content.deleteModule")}</ActionButton>
             </div>
           </details>

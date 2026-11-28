@@ -11,6 +11,7 @@ const subjectSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,40}$/),
   nameRu: z.string().trim().min(1).max(100),
   nameKk: z.string().trim().max(100).default(""),
+  nameEn: z.string().trim().max(100).optional(),
   mandatory: z.boolean().default(false),
   order: z.coerce.number().int().min(0).max(1000).default(0),
 });
@@ -18,16 +19,20 @@ const subjectSchema = z.object({
 const moduleSchema = z.object({
   titleRu: z.string().trim().min(1).max(200),
   titleKk: z.string().trim().max(200).default(""),
+  titleEn: z.string().trim().max(200).optional(),
   order: z.coerce.number().int().min(0).max(1000).default(0),
 });
 
 const topicSchema = z.object({
   titleRu: z.string().trim().min(1).max(200),
   titleKk: z.string().trim().max(200).default(""),
+  titleEn: z.string().trim().max(200).optional(),
   theoryRu: z.string().max(100_000).default(""),
   theoryKk: z.string().max(100_000).default(""),
+  theoryEn: z.string().max(100_000).optional(),
   summaryRu: z.string().max(5000).default(""),
   summaryKk: z.string().max(5000).default(""),
+  summaryEn: z.string().max(5000).optional(),
   grade: z.coerce.number().int().min(1).max(12).nullable().optional(),
   sourceBook: z.string().trim().max(300).nullable().optional(),
   sourcePages: z.string().trim().max(100).nullable().optional(),
@@ -113,6 +118,6 @@ export async function topicOptions(actor: CurrentUser) {
   if (actor.role !== "ADMIN" && actor.role !== "TEACHER") throw new AppError("forbidden", 403);
   return prisma.topic.findMany({
     orderBy: [{ module: { subject: { order: "asc" } } }, { module: { order: "asc" } }, { order: "asc" }],
-    select: { id: true, titleRu: true, titleKk: true, module: { select: { subject: { select: { id: true, nameRu: true, nameKk: true } } } } },
+    select: { id: true, titleRu: true, titleKk: true, titleEn: true, module: { select: { subject: { select: { id: true, nameRu: true, nameKk: true, nameEn: true } } } } },
   });
 }

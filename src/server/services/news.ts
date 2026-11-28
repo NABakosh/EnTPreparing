@@ -43,10 +43,13 @@ export async function publicNewsBySlug(slug: string) {
 const newsSchema = z.object({
   titleRu: z.string().trim().min(1).max(200),
   titleKk: z.string().trim().max(200).default(""),
+  titleEn: z.string().trim().max(200).optional(),
   excerptRu: z.string().trim().max(500).default(""),
   excerptKk: z.string().trim().max(500).default(""),
+  excerptEn: z.string().trim().max(500).optional(),
   bodyRu: z.string().max(100_000).default(""),
   bodyKk: z.string().max(100_000).default(""),
+  bodyEn: z.string().max(100_000).optional(),
   coverUrl: z
     .string()
     .trim()
@@ -80,6 +83,7 @@ export async function saveNews(actor: CurrentUser, id: string | null, input: unk
     ...d,
     bodyRu: cleanHtml(d.bodyRu),
     bodyKk: cleanHtml(d.bodyKk),
+    ...(d.bodyEn !== undefined ? { bodyEn: cleanHtml(d.bodyEn) } : {}),
     coverUrl: d.coverUrl || null,
     publishedAt: new Date(d.publishedAt),
   };

@@ -1,8 +1,9 @@
-/** Название сайта — одно на обоих языках, меняется здесь в одном месте. */
+/** Название сайта — одно на всех языках, меняется здесь в одном месте. */
 export const BRAND = "ENT Preparing";
 export const SITE_NAME = {
   kk: BRAND,
   ru: BRAND,
+  en: BRAND,
 } as const;
 
 export const SITE_SHORT = "ENT";
@@ -16,11 +17,17 @@ export const CERTIFICATE_SIGNER = {
   name: "К.К. АЛМАСБАЕВА",
 };
 
-export const LOCALES = ["kk", "ru"] as const;
+export const LOCALES = ["kk", "ru", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "kk";
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 export function isLocale(v: unknown): v is Locale {
-  return v === "kk" || v === "ru";
+  return typeof v === "string" && (LOCALES as readonly string[]).includes(v);
 }
+
+/** Подпись языка в переключателе */
+export const LOCALE_LABEL: Record<Locale, string> = { kk: "ҚАЗ", ru: "РУС", en: "ENG" };
+
+/** BCP 47 для Intl */
+export const LOCALE_TAG: Record<Locale, string> = { kk: "kk-KZ", ru: "ru-RU", en: "en-GB" };
