@@ -50,7 +50,7 @@ export function ImportUsersForm({ kind }: { kind: "students" | "teachers" }) {
         <div className="space-y-3">
           <p className="font-medium">{t("admin.importDone", { count: result.created.length })}</p>
           {result.errors.length > 0 && (
-            <div className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+            <div className="rounded-md border-2 border-dashed border-destructive/60 p-3 text-sm text-destructive">
               <p className="font-semibold">{t("admin.importErrors")}</p>
               <ul className="mt-1 list-disc pl-5">
                 {result.errors.map((e) => (

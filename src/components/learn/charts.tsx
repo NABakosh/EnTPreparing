@@ -1,22 +1,25 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const AXIS = { fontSize: 12, fontWeight: 600, fill: "var(--muted-foreground)" };
-/* подсказка — как маленький листок: обводка и жёсткая тень */
-const tooltipStyle = { borderRadius: 10, border: "2px solid var(--line)", boxShadow: "3px 3px 0 0 var(--shadow-ink)", background: "var(--popover)", color: "var(--popover-foreground)", fontSize: 13, fontWeight: 600 };
+const AXIS = { fontSize: 13, fill: "var(--muted-foreground)" };
+/* подписи значений — от руки, как в тетради */
+const HAND = { fontFamily: "var(--font-caveat)", fontSize: 22, fontWeight: 700 };
+const tooltipStyle = { borderRadius: 8, border: "1px solid var(--border)", boxShadow: "0 18px 40px -22px var(--paper-shadow)", background: "var(--popover)", color: "var(--popover-foreground)", fontSize: 13, fontWeight: 600 };
 
-/** Динамика баллов: одна серия, заголовок задаёт карточка — легенда не нужна. */
+/** Динамика баллов: линия красной ручкой, точки-кружки, значения подписаны от руки. */
 export function ScoreLine({ data, max, valueLabel }: { data: { label: string; score: number }[]; max: number; valueLabel: string }) {
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+        <LineChart data={data} margin={{ top: 28, right: 20, left: -12, bottom: 0 }}>
           <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false} />
-          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--line)", strokeWidth: 2 }} />
+          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--ink)", strokeWidth: 2 }} tickMargin={8} padding={{ left: 24, right: 24 }} />
           <YAxis domain={[0, max]} tick={AXIS} tickLine={false} axisLine={false} width={44} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v) => [v, valueLabel]} cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }} />
-          <Line type="monotone" dataKey="score" stroke="var(--chart-1)" strokeWidth={3} strokeLinecap="round" dot={{ r: 5, strokeWidth: 2.5, fill: "var(--card)" }} activeDot={{ r: 7, stroke: "var(--pen)", strokeWidth: 2.5 }} />
+          <Line type="linear" dataKey="score" stroke="var(--pen)" strokeWidth={3} strokeLinecap="round" dot={{ r: 6, stroke: "var(--pen)", strokeWidth: 3, fill: "var(--card)" }} activeDot={{ r: 7, fill: "var(--pen)", stroke: "var(--pen)" }}>
+            <LabelList dataKey="score" position="top" offset={12} style={{ ...HAND, fill: "var(--ink)" }} />
+          </Line>
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -29,12 +32,12 @@ export function PctBars({ data, valueLabel }: { data: { name: string; pct: numbe
   return (
     <div className="w-full" style={{ height: h }}>
       <ResponsiveContainer>
-        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 0, bottom: 0 }} barCategoryGap={10}>
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 0, bottom: 0 }} barCategoryGap={12}>
           <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" horizontal={false} />
           <XAxis type="number" domain={[0, 100]} tick={AXIS} tickLine={false} axisLine={false} unit="%" />
           <YAxis type="category" dataKey="name" tick={AXIS} tickLine={false} axisLine={false} width={130} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v}%`, valueLabel]} cursor={{ fill: "var(--muted)" }} />
-          <Bar dataKey="pct" fill="var(--chart-1)" stroke="var(--line)" strokeWidth={2} radius={[0, 6, 6, 0]} maxBarSize={22} />
+          <Bar dataKey="pct" fill="var(--ink)" radius={[0, 3, 3, 0]} maxBarSize={18} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -30,7 +30,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={t("darkTheme")}
       title={t("darkTheme")}
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className={cn(buttonVariants({ variant: "outline", size: "icon" }), className)}
+      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "text-ink", className)}
     >
       <Moon className="dark:hidden" aria-hidden />
       <Sun className="hidden dark:block" aria-hidden />

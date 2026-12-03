@@ -42,7 +42,7 @@ export function QuestionImportForm() {
         <div className="space-y-2">
           <p className="font-medium" role="status">{t("questions.importDone", { count: res.created })}</p>
           {res.errors.length > 0 && (
-            <div className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+            <div className="rounded-md border-2 border-dashed border-destructive/60 p-3 text-sm text-destructive">
               <p className="font-semibold">{t("admin.importErrors")}</p>
               <ul className="mt-1 list-disc pl-5">
                 {res.errors.map((e) => <li key={e.row}>{t("admin.rowError", { row: e.row, error: t(`errors.${e.code}`) })}</li>)}

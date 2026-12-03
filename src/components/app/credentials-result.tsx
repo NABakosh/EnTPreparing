@@ -20,7 +20,7 @@ export function CredentialsResult({ creds, fileBase64 }: { creds: Cred[]; fileBa
   if (!creds.length) return null;
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
   return (
-    <div className="space-y-3 rounded-2xl border-2 border-warning/40 bg-warning/5 p-4">
+    <div className="space-y-3 rounded-md border-2 border-dashed border-warning/70 p-4">
       <h3 className="font-semibold">{t("admin.credentialsTitle")}</h3>
       <p className="flex gap-2 text-sm text-foreground">
         <TriangleAlert className="size-5 shrink-0 text-warning" aria-hidden />

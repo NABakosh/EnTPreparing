@@ -15,7 +15,7 @@ export function PasswordPrompt() {
   return (
     <div role="status" className="sticker mb-7 flex flex-col gap-3 bg-st-butter p-4 sm:flex-row sm:items-center">
       <KeyRound className="size-6 shrink-0" aria-hidden />
-      <p className="flex-1 text-sm font-bold">{t("changePrompt")}</p>
+      <p className="flex-1 text-sm font-semibold">{t("changePrompt")}</p>
       <div className="flex gap-2">
         <Link href="/account" className={buttonVariants({ size: "sm" })}>{t("changeNow")}</Link>
         <Button

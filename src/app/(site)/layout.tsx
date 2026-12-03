@@ -10,7 +10,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         {t("skipToContent")}
       </a>
       {/* красная линия полей тетради — только на широких экранах, где есть свободное поле */}
-      <div aria-hidden className="pointer-events-none fixed inset-y-0 left-[calc(50vw-38.5rem)] hidden w-0.5 bg-pen/40 xl:block" />
+      <div aria-hidden className="pointer-events-none fixed inset-y-0 left-[calc(50vw-38.5rem)] hidden w-0.5 bg-margin xl:block" />
       <SiteHeader />
       <main id="main" className="flex-1">
         {children}

@@ -35,11 +35,11 @@ export function OptionList({
           <label
             key={i}
             className={cn(
-              "flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border-2 bg-card px-4 py-3 text-base transition-[background-color,border-color,box-shadow] has-focus-visible:ring-3 has-focus-visible:ring-ring/60",
-              !revealed && isSel && "border-line bg-accent shadow-hard-sm",
-              !revealed && !isSel && "border-border hover:border-line",
-              revealed && isCorrect && "border-success bg-success/10 shadow-[2px_2px_0_0_var(--success)]",
-              revealed && isSel && !isCorrect && "border-destructive bg-destructive/10 shadow-[2px_2px_0_0_var(--destructive)]",
+              "flex min-h-14 cursor-pointer items-start gap-4 rounded-[10px] border-2 bg-card px-4 py-3.5 text-[1.05rem] transition-[background-color,border-color] has-focus-visible:ring-3 has-focus-visible:ring-ring/60 sm:px-[18px]",
+              !revealed && isSel && "border-ink bg-accent font-semibold",
+              !revealed && !isSel && "border-border hover:border-ink",
+              revealed && isCorrect && "border-success bg-success/10",
+              revealed && isSel && !isCorrect && "border-destructive bg-destructive/10",
               revealed && !isCorrect && !isSel && "border-border",
               disabled && "cursor-default",
             )}
@@ -59,8 +59,8 @@ export function OptionList({
             <span
               aria-hidden
               className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-full border-2 text-sm font-extrabold",
-                isSel ? "border-primary bg-primary text-primary-foreground" : "border-line bg-card text-foreground",
+                "grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] text-sm font-bold",
+                isSel ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card text-foreground",
                 revealed && isCorrect && "border-success bg-success text-background",
                 revealed && isSel && !isCorrect && "border-destructive bg-destructive text-background",
               )}

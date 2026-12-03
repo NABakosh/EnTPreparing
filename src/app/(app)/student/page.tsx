@@ -32,25 +32,30 @@ export default async function StudentDashboard() {
   const program = subjects.filter((s) => s.inProgram);
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-8">
-        <div className="sheet p-6 sm:p-8">
-          <h1 className="text-[1.9rem] leading-tight font-black sm:text-[2.6rem]">{t("student.hello", { name: firstName })}</h1>
-          <p className="mt-2 font-hand text-[1.45rem] leading-snug font-bold text-pen sm:text-[1.6rem]">{t("student.dashboardText")}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/student/learn" className={buttonVariants({ size: "lg" })}>{t("nav.learn")}</Link>
+    <div className="space-y-9">
+      <div className="flex flex-wrap items-start gap-x-10 gap-y-8">
+        <div className="min-w-0 flex-[1_1_420px]">
+          <h1 className="text-[2.3rem] leading-tight text-ink sm:text-[2.9rem]">{t("student.hello", { name: firstName })}</h1>
+          <p className="mt-2 font-hand text-[1.6rem] leading-snug text-pen sm:text-[1.75rem]">{t("student.dashboardText")}</p>
+          <div className="mt-6 flex flex-wrap gap-3.5">
             {exam ? (
-              <Link href={`/student/exam/${exam.id}`} className={buttonVariants({ variant: "secondary", size: "lg" })}><PlayCircle aria-hidden /> {t("student.continueExam")}</Link>
+              <>
+                <Link href={`/student/exam/${exam.id}`} className={buttonVariants({ size: "lg" })}><PlayCircle aria-hidden /> {t("student.continueExam")}</Link>
+                <Link href="/student/learn" className={buttonVariants({ variant: "outline", size: "lg" })}>{t("nav.learn")}</Link>
+              </>
             ) : (
-              <Link href="/student/exam" className={buttonVariants({ variant: "outline", size: "lg" })}>{t("nav.exam")}</Link>
+              <>
+                <Link href="/student/learn" className={buttonVariants({ size: "lg" })}>{t("nav.learn")}</Link>
+                <Link href="/student/exam" className={buttonVariants({ variant: "outline", size: "lg" })}>{t("nav.exam")}</Link>
+              </>
             )}
           </div>
         </div>
         {/* жёлтый стикер с отсчётом до ҰБТ */}
-        <div className="sticker tape self-start bg-st-butter p-6 pt-8 lg:mt-2 lg:rotate-2 motion-reduce:rotate-0">
-          <div className="font-hand text-[1.6rem] leading-none font-bold">{t("student.toUbt")}</div>
-          <div className="mt-2 text-[2.6rem] leading-tight font-black tabular-nums">{t("student.daysLeft", { count: days })}</div>
-          <div className="mt-1 text-sm font-semibold text-muted-foreground">{fmtDate(settings.ubtDate, locale)}</div>
+        <div className="sticker flex-[0_1_280px] rotate-2 bg-st-butter px-6 py-5">
+          <div className="font-hand text-[1.55rem] leading-none">{t("student.toUbt")}</div>
+          <div className="mt-2 text-[2.9rem] leading-none font-extrabold tracking-tight tabular-nums">{t("student.daysLeft", { count: days })}</div>
+          <div className="mt-2 text-[0.95rem] text-muted-foreground">{fmtDate(settings.ubtDate, locale)}</div>
         </div>
       </div>
 
@@ -61,17 +66,17 @@ export default async function StudentDashboard() {
         </Panel>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-7 lg:grid-cols-2">
         <Panel title={t("student.progressTitle")}>
-          <ul className="space-y-4">
+          <ul className="space-y-[18px]">
             {(program.length ? program : subjects).map((s) => (
               <li key={s.id}>
                 <Link href={`/student/learn/${s.id}`} className="group block rounded-lg focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none">
-                  <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="font-bold decoration-pen decoration-2 underline-offset-4 group-hover:underline">{pickText(s, "name", locale)}</span>
-                    <span className="shrink-0 text-muted-foreground">{t("student.topicsDone", { done: s.done, total: s.total })}</span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-semibold transition-colors group-hover:text-pen">{pickText(s, "name", locale)}</span>
+                    <span className="shrink-0 text-[0.95rem] text-muted-foreground">{t("student.topicsDone", { done: s.done, total: s.total })}</span>
                   </div>
-                  <Bar value={s.total ? (s.done / s.total) * 100 : 0} label={pickText(s, "name", locale)} className="mt-1.5" />
+                  <Bar value={s.total ? (s.done / s.total) * 100 : 0} label={pickText(s, "name", locale)} className="mt-2" />
                 </Link>
               </li>
             ))}
@@ -79,16 +84,16 @@ export default async function StudentDashboard() {
         </Panel>
         <Panel title={t("student.weakTitle")}>
           {stats.weak.length ? (
-            <ul className="divide-y-2 divide-dashed divide-border">
+            <ul className="border-b border-dashed border-dash">
               {stats.weak.map((w) => (
-                <li key={w.id}>
-                  <Link href={`/student/topic/${w.id}`} className="group flex items-center justify-between gap-4 rounded-lg px-1 py-3 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none">
+                <li key={w.id} className="border-t border-dashed border-dash">
+                  <Link href={`/student/topic/${w.id}`} className="group flex items-center justify-between gap-4 rounded-lg py-3 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none">
                     <span>
-                      <span className="font-bold decoration-pen decoration-2 underline-offset-4 group-hover:underline">{w.title}</span>
-                      <span className="block text-xs text-muted-foreground">{w.subject}</span>
+                      <span className="font-semibold transition-colors group-hover:text-pen">{w.title}</span>
+                      <span className="block text-sm text-muted-foreground">{w.subject}</span>
                     </span>
                     {/* процент обведён красной ручкой, как оценка в тетради */}
-                    <span className="pen-circle mr-2 shrink-0 font-hand text-2xl leading-none font-bold text-pen">{w.pct}%</span>
+                    <span className="pen-circle mr-3 shrink-0 font-hand text-[1.6rem] leading-none font-bold text-pen">{w.pct}%</span>
                   </Link>
                 </li>
               ))}

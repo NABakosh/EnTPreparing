@@ -27,7 +27,7 @@ export function ExamStart({ pairs, current }: { pairs: { id: string; name: strin
         </NativeSelect>
       </div>
       {sel && !sel.complete && (
-        <p className="flex gap-2 rounded-lg border-2 border-warning/60 bg-warning/10 p-3 text-sm font-semibold text-foreground">
+        <p className="flex gap-2 rounded-md border-2 border-dashed border-warning/70 p-3 text-sm font-medium text-foreground">
           <TriangleAlert className="size-5 shrink-0 text-warning" aria-hidden />
           {t("exam.notEnough")}
         </p>

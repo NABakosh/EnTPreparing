@@ -43,7 +43,7 @@ export function LoginForm({ next }: { next?: string }) {
         </label>
       </div>
       {error && (
-        <p role="alert" className="rounded-lg border-2 border-destructive bg-destructive/10 px-3.5 py-2.5 text-sm font-bold text-destructive">
+        <p role="alert" className="rounded-md border-2 border-dashed border-destructive px-3.5 py-2.5 text-sm font-semibold text-destructive">
           {error}
         </p>
       )}

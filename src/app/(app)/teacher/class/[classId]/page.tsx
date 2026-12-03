@@ -33,7 +33,7 @@ export default async function ClassStatsPage({ params }: PageProps<"/teacher/cla
         {tiles.map((x) => (
           <li key={x.label} className="sheet p-4">
             <div className="text-sm text-muted-foreground">{x.label}</div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums">{x.value}</div>
+            <div className="mt-1 text-[1.75rem] font-extrabold text-ink tabular-nums">{x.value}</div>
           </li>
         ))}
       </ul>

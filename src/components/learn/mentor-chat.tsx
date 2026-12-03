@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Bot, Loader2, Send, Trash2, User } from "lucide-react";
+import { BookOpen, Loader2, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -46,18 +46,22 @@ export function MentorChat({ topicId, compact = false, limit }: { topicId?: stri
 
   return (
     <div className="flex flex-col gap-3">
-      <div className={cn("space-y-3 overflow-y-auto rounded-xl border-2 border-dashed border-border p-3", compact ? "max-h-96" : "min-h-64 max-h-[60vh]")} aria-live="polite">
-        {msgs.length === 0 && <p className="p-4 text-center font-hand text-xl font-bold text-muted-foreground">{t("mentor.empty")}</p>}
+      <div className={cn("space-y-3 overflow-y-auto rounded-md border-2 border-dashed border-dash p-3 sm:p-4", compact ? "max-h-96" : "min-h-64 max-h-[60vh]")} aria-live="polite">
+        {msgs.length === 0 && <p className="p-4 text-center font-hand text-2xl text-muted-foreground">{t("mentor.empty")}</p>}
         {msgs.map((m, i) => (
-          <div key={i} className={cn("flex gap-2", m.role === "user" && "flex-row-reverse")}>
-            <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full border-2 border-sticker-line text-sticker-ink", m.role === "user" ? "bg-st-butter" : "bg-st-lilac")}>
-              {m.role === "user" ? <User className="size-4" /> : <Bot className="size-4" />}
-            </span>
-            <div className={cn("max-w-[85%] rounded-xl border-2 px-3.5 py-2.5 text-sm", m.role === "user" ? "border-sticker-line bg-st-butter text-sticker-ink shadow-hard-sm" : m.error ? "border-destructive bg-destructive/10 text-destructive" : "border-line bg-card shadow-hard-sm")}>
+          <div key={i} className={cn("flex", m.role === "user" && "justify-end")}>
+            <div
+              className={cn(
+                "max-w-[88%] px-4 py-3 text-[0.95rem]",
+                m.role === "user"
+                  ? "rounded-[16px_16px_4px_16px] bg-st-butter font-medium text-note-ink"
+                  : cn("rounded-[16px_16px_16px_4px] border", m.error ? "border-destructive/50 bg-destructive/10 text-destructive" : "border-border bg-card"),
+              )}
+            >
               <span className="sr-only">{m.role === "user" ? t("mentor.you") : t("mentor.bot")}: </span>
-              {m.role === "assistant" && !m.error ? <Markdown className="text-sm [&_p]:my-1.5">{m.content}</Markdown> : <p className="whitespace-pre-line">{m.content}</p>}
+              {m.role === "assistant" && !m.error ? <Markdown className="text-[0.95rem] [&_p]:my-1.5">{m.content}</Markdown> : <p className="whitespace-pre-line">{m.content}</p>}
               {m.sources && m.sources.length > 0 && (
-                <details className="mt-2 border-t-2 border-dashed pt-2 text-xs text-muted-foreground">
+                <details className="mt-2.5 border-t border-dashed border-dash pt-2 text-xs text-muted-foreground">
                   <summary className="flex cursor-pointer items-center gap-1 font-bold"><BookOpen className="size-3.5" aria-hidden />{t("mentor.sources")} ({m.sources.length})</summary>
                   <ol className="mt-1 list-decimal space-y-0.5 pl-5">
                     {m.sources.map((s) => (

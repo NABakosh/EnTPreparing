@@ -7,7 +7,8 @@ import { getSettings } from "@/server/services/settings";
 import { Logo } from "./logo";
 import { SocialLinks } from "./socials";
 
-const LINK = "font-semibold text-foreground/80 decoration-pen decoration-2 underline-offset-4 hover:text-foreground hover:underline";
+/* Ссылки подвала: при наведении — волнистое подчёркивание красной ручкой */
+const LINK = "font-medium text-foreground decoration-pen decoration-wavy decoration-[1.5px] underline-offset-[5px] hover:text-ink hover:underline";
 
 export async function SiteFooter() {
   const t = await getTranslations();
@@ -23,11 +24,11 @@ export async function SiteFooter() {
     { href: "/news", label: t("nav.news") },
   ];
   return (
-    <footer className="mt-auto border-t-2 border-line">
-      <div className="mx-auto grid max-w-6xl gap-9 px-4 py-10 sm:py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="mx-auto mt-auto w-full max-w-6xl px-4">
+      <div className="grid gap-9 border-t-2 border-ink py-10 sm:py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo />
-          <p className="max-w-xs text-sm leading-6 text-muted-foreground">{t("landing.footerText")}</p>
+          <p className="max-w-xs text-[0.95rem] leading-6 text-muted-foreground">{t("landing.footerText")}</p>
         </div>
         <nav aria-label={t("common.menu")} className="space-y-3 text-sm">
           <h2 className="font-hand text-[1.6rem] leading-none font-bold text-pen">{t("common.menu")}</h2>
@@ -68,8 +69,8 @@ export async function SiteFooter() {
           </div>
         )}
       </div>
-      <div className="border-t-2 border-dashed border-border">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs font-semibold text-muted-foreground">
+      <div className="border-t border-dashed border-dash">
+        <p className="py-5 text-sm text-muted-foreground">
           {t("landing.rights", { year: new Date().getFullYear(), name: SITE_NAME[locale] })}
         </p>
       </div>

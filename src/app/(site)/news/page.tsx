@@ -21,7 +21,7 @@ export default async function NewsListPage({ searchParams }: PageProps<"/news">)
   const { items, pages } = await publicNewsPage(page);
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
-      <h1 className="text-3xl font-black sm:text-[2.6rem]">{t("nav.news")}</h1>
+      <h1 className="text-[2rem] text-ink sm:text-[2.6rem]">{t("nav.news")}</h1>
       {items.length === 0 ? (
         <p className="mt-6 text-muted-foreground">{t("common.noData")}</p>
       ) : (
@@ -36,7 +36,7 @@ export default async function NewsListPage({ searchParams }: PageProps<"/news">)
           {page > 1 ? (
             <Link href={`/news?page=${page - 1}`} className={buttonVariants({ variant: "outline" })}>{t("common.prev")}</Link>
           ) : <span />}
-          <span className="font-hand text-xl font-bold text-muted-foreground">{t("common.page", { page, pages })}</span>
+          <span className="font-hand text-2xl text-muted-foreground">{t("common.page", { page, pages })}</span>
           {page < pages ? (
             <Link href={`/news?page=${page + 1}`} className={buttonVariants({ variant: "outline" })}>{t("common.next")}</Link>
           ) : <span />}

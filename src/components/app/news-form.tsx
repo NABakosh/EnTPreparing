@@ -77,7 +77,7 @@ export function NewsForm({ id, initial }: { id: string | null; initial: NewsForm
       </div>
       {v.coverUrl && /^https?:\/\//.test(v.coverUrl) && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={v.coverUrl} alt="" className="aspect-[16/9] w-full max-w-md rounded-xl border object-cover" />
+        <img src={v.coverUrl} alt="" className="aspect-[16/9] w-full max-w-md rounded border object-cover" />
       )}
       <Button type="submit" size="lg" disabled={pending}>{pending ? t("common.loading") : t("common.save")}</Button>
     </form>

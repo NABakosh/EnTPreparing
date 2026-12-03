@@ -158,7 +158,13 @@
     "rights": "© {year} {name}",
     "heroTitleBefore": "Готовься к ",
     "heroTitleHighlight": "ҰБТ",
-    "heroTitleAfter": " спокойно и по плану"
+    "heroTitleAfter": " спокойно и по плану",
+    "planTitle": "План подготовки",
+    "progressSaved": "прогресс сохраняется ↑",
+    "step": "шаг {n}",
+    "finish": "финиш",
+    "featuresNote": "шесть причин",
+    "subjectsNote": "выбери свою пару →"
   },
   "auth": {
     "title": "Вход в кабинет",

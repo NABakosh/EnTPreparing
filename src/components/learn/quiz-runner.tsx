@@ -62,7 +62,7 @@ export function QuizRunner({ attemptId, questions, initialAnswers }: { attemptId
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <nav aria-label={t("student.question", { n: idx + 1, total: questions.length })} className="flex flex-wrap gap-1.5">
+      <nav aria-label={t("student.question", { n: idx + 1, total: questions.length })} className="flex flex-wrap gap-2">
         {questions.map((x, i) => (
           <button
             key={x.id}
@@ -71,11 +71,11 @@ export function QuizRunner({ attemptId, questions, initialAnswers }: { attemptId
             aria-current={i === idx ? "step" : undefined}
             aria-label={t("student.question", { n: i + 1, total: questions.length })}
             className={cn(
-              "grid size-9 place-items-center rounded-lg border-2 text-sm font-extrabold transition-transform",
-              i === idx ? "-translate-y-0.5 border-line shadow-hard-sm" : "border-border hover:border-line",
+              "grid size-9 place-items-center rounded-full border-2 text-sm font-bold tabular-nums focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none",
               checked[x.id]?.isCorrect && "border-success bg-success text-background",
               checked[x.id] && !checked[x.id].isCorrect && "border-destructive bg-destructive text-background",
-              !checked[x.id] && (i === idx ? "bg-st-butter text-sticker-ink" : "bg-card"),
+              !checked[x.id] && (i === idx ? "border-pen bg-card text-pen" : "border-dashed border-input bg-card text-muted-foreground hover:border-ink"),
+              checked[x.id] && i === idx && "ring-2 ring-pen ring-offset-2 ring-offset-background",
             )}
           >
             {i + 1}
@@ -83,16 +83,16 @@ export function QuizRunner({ attemptId, questions, initialAnswers }: { attemptId
         ))}
       </nav>
 
-      <article className="sheet space-y-5 p-5 sm:p-7">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span className="font-hand text-xl leading-none font-bold text-pen">{t("student.question", { n: idx + 1, total: questions.length })}</span>
-          <span aria-hidden>·</span>
-          <span>{q.type === "MULTIPLE" ? t("student.multipleHint") : t("student.singleHint")}</span>
+      <article className="sheet page-margin space-y-6 py-6 pr-5 pl-12 sm:py-10 sm:pr-10 sm:pl-16">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="font-hand text-[1.5rem] leading-none text-pen">
+            {t("student.question", { n: idx + 1, total: questions.length })} · {q.type === "MULTIPLE" ? t("student.multipleHint") : t("student.singleHint")}
+          </p>
           {q.isDemo && <Badge variant="outline">{t("student.demoBadge")}</Badge>}
         </div>
         {q.kkMissing && <p className="text-sm font-semibold text-warning">{t("common.kkMissing")}</p>}
-        <div id={`q-${q.id}`} className="text-lg font-semibold">
-          <Markdown>{q.text}</Markdown>
+        <div id={`q-${q.id}`}>
+          <Markdown className="text-xl leading-snug font-bold text-ink sm:text-[1.6rem] [&_p]:my-2">{q.text}</Markdown>
         </div>
         <OptionList
           name={`q-${q.id}`}
@@ -105,29 +105,29 @@ export function QuizRunner({ attemptId, questions, initialAnswers }: { attemptId
           disabled={!!c || pending}
         />
         {c && (
-          <div role="status" className={cn("rounded-xl border-2 border-dashed p-4", c.isCorrect ? "border-success bg-success/10" : "border-destructive bg-destructive/10")}>
-            <p className={cn("flex items-center gap-2 font-extrabold", c.isCorrect ? "text-success" : "text-destructive")}>
+          <div role="status" className="rounded-md border-2 border-dashed border-ink bg-background px-5 py-4">
+            <p className={cn("flex items-center gap-2 font-hand text-[1.6rem] leading-none font-bold", c.isCorrect ? "text-success" : "text-destructive")}>
               {c.isCorrect ? <CheckCircle2 className="size-5" aria-hidden /> : <XCircle className="size-5" aria-hidden />}
               {c.isCorrect ? t("student.correct") : c.points > 0 ? t("student.partial") : t("student.wrong")}
             </p>
             {c.explanation && (
-              <div className="mt-2 text-sm">
-                <span className="font-semibold">{t("student.explanation")}: </span>
-                <Markdown className="inline text-sm [&_p]:my-1">{c.explanation}</Markdown>
+              <div className="mt-3">
+                <p className="font-hand text-[1.4rem] leading-none font-bold text-ink">{t("student.explanation")}</p>
+                <Markdown className="mt-1 text-base [&_p]:my-1">{c.explanation}</Markdown>
               </div>
             )}
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={() => setIdx(idx - 1)} disabled={idx === 0}>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <Button variant="outline" size="lg" onClick={() => setIdx(idx - 1)} disabled={idx === 0}>
             <ArrowLeft aria-hidden /> {t("common.prev")}
           </Button>
           {!c ? (
-            <Button onClick={check} disabled={pending || !(sel[q.id]?.length)} className="ml-auto">
+            <Button size="lg" onClick={check} disabled={pending || !(sel[q.id]?.length)} className="ml-auto">
               {t("student.check")}
             </Button>
           ) : idx < questions.length - 1 ? (
-            <Button onClick={() => setIdx(idx + 1)} className="ml-auto">
+            <Button size="lg" onClick={() => setIdx(idx + 1)} className="ml-auto">
               {t("common.next")} <ArrowRight aria-hidden />
             </Button>
           ) : null}

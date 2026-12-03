@@ -31,14 +31,14 @@ export default async function ParentHome() {
               <li key={child.id} className="sheet p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-extrabold">{child.fullName}</h2>
+                    <h2 className="text-xl font-bold tracking-tight">{child.fullName}</h2>
                     <p className="text-sm text-muted-foreground">
                       {child.class?.name} · {t("parent.lastLogin", { date: child.lastLoginAt ? fmtDate(child.lastLoginAt, locale) : t("admin.never") })}
                     </p>
                   </div>
                   <div className="text-right">
                     <div className="text-xs font-semibold text-muted-foreground">{t("student.lastExam")}</div>
-                    <div className="text-xl font-black tabular-nums">{last ? `${last.score} / ${last.max}` : "—"}</div>
+                    <div className="text-xl font-extrabold text-ink tabular-nums">{last ? `${last.score} / ${last.max}` : "—"}</div>
                   </div>
                 </div>
                 <ul className="mt-4 space-y-3">

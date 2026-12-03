@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Nunito } from "next/font/google";
+import { Caveat, Golos_Text } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
@@ -10,7 +10,7 @@ import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 /* Оба шрифта с полной казахской кириллицей (Ә Ғ Қ Ң Ө Ұ Ү Һ І) — проверено по cmap. */
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
+const golos = Golos_Text({ variable: "--font-golos", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
 
 const META: Record<Locale, { tagline: string; description: string }> = {
@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf6ec" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf5" },
     { media: "(prefers-color-scheme: dark)", color: "#141a2b" },
   ],
 };
@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${nunito.variable} ${caveat.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={locale} className={`${golos.variable} ${caveat.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

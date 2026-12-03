@@ -15,9 +15,9 @@ export function NewsCard({ news, locale }: { news: News; locale: Locale }) {
     <article className="sheet lift relative flex flex-col overflow-hidden">
       {news.coverUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={news.coverUrl} alt="" className="aspect-[16/9] w-full border-b-2 border-line object-cover" loading="lazy" />
+        <img src={news.coverUrl} alt="" className="aspect-[16/9] w-full border-b border-border object-cover" loading="lazy" />
       ) : (
-        <div aria-hidden className={cn("grid aspect-[16/9] place-items-center border-b-2 border-line text-sticker-ink", tone)}>
+        <div aria-hidden className={cn("grid aspect-[16/9] place-items-center text-note-ink", tone)}>
           <Newspaper className="size-12 -rotate-6" strokeWidth={1.5} />
         </div>
       )}
@@ -25,11 +25,11 @@ export function NewsCard({ news, locale }: { news: News; locale: Locale }) {
         <time dateTime={news.publishedAt.toISOString()} className="font-hand text-xl leading-none font-bold text-pen">
           {news.publishedAt.toLocaleDateString(LOCALE_TAG[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Almaty" })}
         </time>
-        <h3 className="text-lg leading-snug font-extrabold">
+        <h3 className="text-lg leading-snug font-bold">
           {/* ссылка растянута на всю карточку */}
           <Link
             href={`/news/${news.slug}`}
-            className="decoration-pen decoration-2 underline-offset-4 after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none"
+            className="decoration-pen decoration-wavy decoration-[1.5px] underline-offset-[5px] after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none"
           >
             {title}
           </Link>

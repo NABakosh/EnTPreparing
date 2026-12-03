@@ -12,7 +12,7 @@ export function RichTextEditor({ id, value, onChange, label }: { id: string; val
     extensions: [StarterKit.configure({ link: { openOnClick: false } })],
     content: value,
     immediatelyRender: false,
-    editorProps: { attributes: { class: "prose-content min-h-48 px-4 py-3 outline-none", "aria-labelledby": `${id}-label`, role: "textbox", "aria-multiline": "true" } },
+    editorProps: { attributes: { class: "prose-content min-h-48 px-4 py-3 text-base leading-7 outline-none", "aria-labelledby": `${id}-label`, role: "textbox", "aria-multiline": "true" } },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
   });
   const btn = (active: boolean) => cn("grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground", active && "bg-secondary text-secondary-foreground");
@@ -42,7 +42,7 @@ export function RichTextEditor({ id, value, onChange, label }: { id: string; val
   return (
     <div className="space-y-2">
       <span id={`${id}-label`} className="text-sm font-medium">{label}</span>
-      <div className="rounded-xl border bg-background focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="rounded-lg border-[1.5px] border-input bg-card focus-within:ring-3 focus-within:ring-ring/50">
         <div className="flex flex-wrap gap-1 border-b p-1" role="toolbar" aria-label={label}>
           {tools.map(({ label: l, Icon, active, run }) => (
             <button key={l} type="button" className={btn(active)} onClick={run} aria-label={l} aria-pressed={active} title={l}>

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (
-    <div className={cn("prose-content", className)}>
+    <div className={cn("prose-content text-base leading-7", className)}>
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
     </div>
   );

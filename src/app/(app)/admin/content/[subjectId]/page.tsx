@@ -41,7 +41,7 @@ export default async function AdminSubjectPage({ params }: PageProps<"/admin/con
           </details>
           <ol className="mt-4 space-y-2">
             {m.topics.map((tp) => (
-              <li key={tp.id} className="flex flex-wrap items-center gap-2 rounded-xl border-2 p-3">
+              <li key={tp.id} className="flex flex-wrap items-center gap-2 rounded-[10px] border border-border bg-card p-3">
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{pickText(tp, "title", locale)}</div>
                   <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">

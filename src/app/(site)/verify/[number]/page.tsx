@@ -21,9 +21,9 @@ export default async function VerifyPage({ params }: PageProps<"/verify/[number]
   const valid = !!c && !c.revoked;
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
-      <h1 className="text-3xl font-black">{t("verifyTitle")}</h1>
-      <div className={`sheet mt-8 p-6 sm:p-8 ${valid ? "border-success! shadow-[4px_4px_0_0_var(--success)]!" : "border-destructive! shadow-[4px_4px_0_0_var(--destructive)]!"}`}>
-        <p className={`flex items-center gap-2 text-xl font-extrabold ${valid ? "text-success" : "text-destructive"}`}>
+      <h1 className="text-[2rem] text-ink">{t("verifyTitle")}</h1>
+      <div className={`sheet mt-8 border-2! p-6 sm:p-8 ${valid ? "border-success!" : "border-destructive!"}`}>
+        <p className={`flex items-center gap-2 text-xl font-bold ${valid ? "text-success" : "text-destructive"}`}>
           {valid ? <BadgeCheck className="size-7" aria-hidden /> : <ShieldX className="size-7" aria-hidden />}
           {valid ? t("valid") : t("invalid")}
         </p>

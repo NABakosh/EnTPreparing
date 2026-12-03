@@ -13,7 +13,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <div role="group" aria-label={t("language")} className={cn("inline-flex rounded-[10px] border-2 border-line bg-card p-0.5", className)}>
+    <div role="group" aria-label={t("language")} className={cn("inline-flex gap-0.5", className)}>
       {LOCALES.map((l) => (
         <button
           key={l}
@@ -28,8 +28,8 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             })
           }
           className={cn(
-            "min-w-10 rounded-md px-2 py-1.5 text-xs font-extrabold uppercase transition-colors focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none sm:min-w-11 sm:px-2.5",
-            locale === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            "min-w-10 rounded-md px-2 py-2 text-[0.8rem] font-bold uppercase transition-colors focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none",
+            locale === l ? "bg-marker text-note-ink" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {LOCALE_LABEL[l]}

@@ -100,7 +100,7 @@ export function QuestionEditor({
         <legend className="text-sm font-medium">{t("questions.options")}</legend>
         <p className="text-xs text-muted-foreground">{t("questions.correctHint")}</p>
         {v.options.map((o, i) => (
-          <div key={i} className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[auto_1fr_1fr_1fr_auto] sm:items-center">
+          <div key={i} className="grid gap-2 rounded-[10px] border bg-card p-3 sm:grid-cols-[auto_1fr_1fr_1fr_auto] sm:items-center">
             <label className="flex items-center gap-2 text-sm font-semibold">
               <input type="checkbox" checked={v.correct.includes(i)} onChange={() => toggleCorrect(i)} className="size-5 accent-[var(--success)]" aria-label={t("questions.markCorrect", { letter: LETTERS[i] })} />
               {LETTERS[i]}

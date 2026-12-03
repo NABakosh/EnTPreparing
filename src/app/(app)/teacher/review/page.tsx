@@ -62,8 +62,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/teacher/r
                     const text = q[`text${sfx[lang]}`];
                     const expl = q[`explanation${sfx[lang]}`];
                     return (
-                    <section key={lang} lang={lang} className="space-y-2 rounded-xl border-2 border-dashed border-border p-3" aria-label={t(`questions.${lang}`)}>
-                      <div className="text-xs font-extrabold text-muted-foreground uppercase">{t(`questions.${lang}`)}</div>
+                    <section key={lang} lang={lang} className="space-y-2 rounded-md border-2 border-dashed border-dash p-3" aria-label={t(`questions.${lang}`)}>
+                      <div className="text-xs font-bold tracking-wider text-muted-foreground uppercase">{t(`questions.${lang}`)}</div>
                       {text ? <Markdown className="text-sm">{text}</Markdown> : <p className="text-sm text-warning">{t(lang === "en" ? "questions.missingEn" : "questions.missingKk")}</p>}
                       <ol className="space-y-1 text-sm">
                         {opts.map((o, i) => (

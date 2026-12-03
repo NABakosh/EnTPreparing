@@ -24,10 +24,10 @@ export default async function CertificatePage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t("cert.title")} description={t("cert.text", { pct: threshold })} />
       {certs.map((c) => (
-        <section key={c.id} className="sticker tape flex flex-col gap-4 bg-st-mint p-5 pt-7 sm:flex-row sm:items-center">
+        <section key={c.id} className="sticker tape flex flex-col gap-4 bg-st-mint p-6 pt-8 sm:flex-row sm:items-center">
           <Award className="size-12 shrink-0" strokeWidth={1.75} aria-hidden />
           <div className="flex-1">
-            <p className="font-extrabold">{t("cert.issued", { number: c.number, date: fmtDate(c.issuedAt, locale) })}</p>
+            <p className="font-bold">{t("cert.issued", { number: c.number, date: fmtDate(c.issuedAt, locale) })}</p>
             {c.profilePair && <p className="text-sm font-semibold">{pickText(c.profilePair.subject1, "name", locale)} — {pickText(c.profilePair.subject2, "name", locale)}</p>}
             <Link href={`/verify/${c.number}`} className="text-sm link-pen">{t("cert.verifyLink")}</Link>
           </div>

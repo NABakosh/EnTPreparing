@@ -29,7 +29,7 @@ export function SocialLinks({ socials, variant = "pill" }: { socials: SiteSettin
               aria-label={variant === "icon" ? LABELS[k] : undefined}
               title={LABELS[k]}
               className={cn(
-                "inline-flex items-center justify-center gap-2 rounded-[10px] border-2 border-sticker-line font-bold text-sticker-ink shadow-hard-sm transition-transform hover:-translate-x-px hover:-translate-y-px focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:hover:translate-none",
+                "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold text-note-ink transition-transform hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:hover:translate-none",
                 variant === "icon" ? "size-11" : "h-11 px-4 text-sm",
                 TONES[k],
               )}

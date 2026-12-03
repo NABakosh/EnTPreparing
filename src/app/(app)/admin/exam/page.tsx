@@ -21,7 +21,7 @@ export default async function AdminExamPage() {
       <Panel title={t("content.pairs")}>
         <ul className="mb-5 space-y-2">
           {pairs.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-xl border-2 p-3">
+            <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-[10px] border border-border bg-card p-3">
               <span className="flex-1 font-medium">{pickText(p.subject1, "name", locale)} — {pickText(p.subject2, "name", locale)}</span>
               <Badge variant={p.active ? "default" : "secondary"}>{p.active ? t("content.active") : t("content.inactive")}</Badge>
               <span className="text-xs text-muted-foreground">{t("content.studentsUsing", { count: p._count.users })}</span>

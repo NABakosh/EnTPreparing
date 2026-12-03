@@ -158,7 +158,13 @@
     "rights": "© {year} {name}",
     "heroTitleBefore": "Prepare for ",
     "heroTitleHighlight": "UNT",
-    "heroTitleAfter": " calmly and on schedule"
+    "heroTitleAfter": " calmly and on schedule",
+    "planTitle": "Study plan",
+    "progressSaved": "progress is saved ↑",
+    "step": "step {n}",
+    "finish": "finish",
+    "featuresNote": "six reasons",
+    "subjectsNote": "pick your pair →"
   },
   "auth": {
     "title": "Login",

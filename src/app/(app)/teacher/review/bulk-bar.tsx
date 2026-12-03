@@ -35,7 +35,7 @@ export function BulkBar() {
       id={BULK_FORM}
       onChange={() => setCount(boxes().filter((b) => b.checked).length)}
       onSubmit={(e) => e.preventDefault()}
-      className="sheet sticky top-[138px] z-20 flex flex-wrap items-center gap-2 p-3 lg:top-[78px]"
+      className="sheet sticky top-[138px] z-20 flex flex-wrap items-center gap-2 p-3 shadow-paper lg:top-4"
     >
       <Button
         type="button"

@@ -2,20 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
 
 function parts(ms: number) {
   const total = Math.max(0, Math.floor(ms / 60000));
   return { days: Math.floor(total / 1440), hours: Math.floor((total % 1440) / 60), minutes: total % 60 };
 }
 
-const UNITS = [
-  { k: "days", tone: "bg-st-lilac -rotate-2" },
-  { k: "hours", tone: "bg-st-sky rotate-1" },
-  { k: "minutes", tone: "bg-st-butter -rotate-1" },
-] as const;
+const UNITS = ["days", "hours", "minutes"] as const;
 
-/** Обратный отсчёт до ҰБТ: подпись от руки и три стикера с цифрами. */
+/** Обратный отсчёт до ҰБТ, как запись в тетради: подпись от руки и крупные цифры чернилами. */
 export function Countdown({ target, dateLabel }: { target: string; dateLabel: string }) {
   const t = useTranslations("landing");
   const targetMs = Date.parse(target);
@@ -30,22 +25,20 @@ export function Countdown({ target, dateLabel }: { target: string; dateLabel: st
   const p = parts(now === null ? 0 : targetMs - now);
   return (
     <div>
-      <h2 className="font-hand text-[2rem] leading-none font-bold text-pen">{t("countdownTitle")}</h2>
+      <h2 className="font-hand text-[1.6rem] leading-none font-bold text-muted-foreground">{t("countdownTitle")}</h2>
       {passed ? (
-        <p className="mt-5 text-lg font-bold">{t("countdownPassed")}</p>
+        <p className="mt-3 text-lg font-bold text-ink">{t("countdownPassed")}</p>
       ) : (
-        <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4" aria-live="polite">
-          {UNITS.map(({ k, tone }) => (
-            <div key={k} className={cn("sticker px-1 py-3 text-center motion-reduce:rotate-0 sm:py-4", tone)}>
-              <div className="font-heading text-4xl leading-none font-black tabular-nums sm:text-5xl">
-                {now === null ? "–" : String(p[k]).padStart(2, "0")}
-              </div>
-              <div className="mt-1.5 text-sm font-bold">{t(k)}</div>
-            </div>
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-live="polite">
+          {UNITS.map((k) => (
+            <span key={k} className="whitespace-nowrap">
+              <span className="text-[2.4rem] leading-none font-extrabold text-ink tabular-nums">{now === null ? "–" : p[k]}</span>{" "}
+              <span className="text-[0.95rem] text-muted-foreground">{t(k)}</span>
+            </span>
           ))}
-        </div>
+        </p>
       )}
-      <p className="mt-5 text-sm font-semibold text-muted-foreground">{t("countdownDate", { date: dateLabel })}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("countdownDate", { date: dateLabel })}</p>
     </div>
   );
 }
