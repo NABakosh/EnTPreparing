@@ -18,26 +18,26 @@ export default async function SubjectPage({ params }: PageProps<"/student/learn/
   const locale = (await getLocale()) as Locale;
   return (
     <div>
-      <Link href="/student/learn" className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("student.learnTitle")}</Link>
+      <Link href="/student/learn" className="mb-3 inline-flex items-center gap-1 text-sm font-bold decoration-pen decoration-2 underline-offset-4 hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("student.learnTitle")}</Link>
       <PageHeader title={pickText(tree, "name", locale)} />
       <div className="space-y-6">
         {tree.modules.map((m, mi) => (
-          <section key={m.id} className="rounded-3xl border border-transparent bg-card shadow-soft p-4 sm:p-6" aria-labelledby={`m-${m.id}`}>
+          <section key={m.id} className="sheet p-5 sm:p-7" aria-labelledby={`m-${m.id}`}>
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-primary">{t("student.module", { n: mi + 1 })}</span>
-              {m.completed && <Badge className="bg-success text-white">{t("student.moduleDone")}</Badge>}
+              <span className="font-hand text-[1.4rem] leading-none font-bold text-pen">{t("student.module", { n: mi + 1 })}</span>
+              {m.completed && <Badge className="border-sticker-line bg-st-mint text-sticker-ink">{t("student.moduleDone")}</Badge>}
             </div>
-            <h2 id={`m-${m.id}`} className="mb-4 text-xl font-bold">{pickText(m, "title", locale)}</h2>
+            <h2 id={`m-${m.id}`} className="mb-4 text-xl font-black">{pickText(m, "title", locale)}</h2>
             <ol className="space-y-2">
               {m.topics.map((tp) => {
                 const p = tp.progress;
                 const Icon = p?.completed ? CheckCircle2 : p ? CircleDot : Circle;
                 return (
                   <li key={tp.id}>
-                    <Link href={`/student/topic/${tp.id}`} className="flex items-center gap-3 rounded-xl border p-3 hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                    <Link href={`/student/topic/${tp.id}`} className="flex items-center gap-3 rounded-xl border-2 border-border p-3 transition-[border-color,box-shadow] hover:border-line hover:shadow-hard-sm focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none">
                       <Icon className={`size-6 shrink-0 ${p?.completed ? "text-success" : p ? "text-primary" : "text-muted-foreground"}`} aria-hidden />
                       <div className="min-w-0 flex-1">
-                        <div className="font-medium">{pickText(tp, "title", locale)}</div>
+                        <div className="font-bold">{pickText(tp, "title", locale)}</div>
                         <div className="text-xs text-muted-foreground">
                           {p?.completed ? t("student.topicDone") : p && p.bestPercent > 0 ? t("student.topicTried", { pct: p.bestPercent }) : t("student.topicNew")}
                           {tp.grade ? ` · ${t("student.grade", { grade: tp.grade })}` : ""}

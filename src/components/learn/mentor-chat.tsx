@@ -46,19 +46,19 @@ export function MentorChat({ topicId, compact = false, limit }: { topicId?: stri
 
   return (
     <div className="flex flex-col gap-3">
-      <div className={cn("space-y-3 overflow-y-auto rounded-xl bg-muted/50 p-3", compact ? "max-h-96" : "min-h-64 max-h-[60vh]")} aria-live="polite">
-        {msgs.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">{t("mentor.empty")}</p>}
+      <div className={cn("space-y-3 overflow-y-auto rounded-xl border-2 border-dashed border-border p-3", compact ? "max-h-96" : "min-h-64 max-h-[60vh]")} aria-live="polite">
+        {msgs.length === 0 && <p className="p-4 text-center font-hand text-xl font-bold text-muted-foreground">{t("mentor.empty")}</p>}
         {msgs.map((m, i) => (
           <div key={i} className={cn("flex gap-2", m.role === "user" && "flex-row-reverse")}>
-            <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full", m.role === "user" ? "bg-primary text-primary-foreground" : "bg-card border text-primary")}>
+            <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-full border-2 border-sticker-line text-sticker-ink", m.role === "user" ? "bg-st-butter" : "bg-st-lilac")}>
               {m.role === "user" ? <User className="size-4" /> : <Bot className="size-4" />}
             </span>
-            <div className={cn("max-w-[85%] rounded-2xl px-3 py-2 text-sm", m.role === "user" ? "bg-primary text-primary-foreground" : m.error ? "border border-destructive/30 bg-destructive/10 text-destructive" : "border bg-card")}>
+            <div className={cn("max-w-[85%] rounded-xl border-2 px-3.5 py-2.5 text-sm", m.role === "user" ? "border-sticker-line bg-st-butter text-sticker-ink shadow-hard-sm" : m.error ? "border-destructive bg-destructive/10 text-destructive" : "border-line bg-card shadow-hard-sm")}>
               <span className="sr-only">{m.role === "user" ? t("mentor.you") : t("mentor.bot")}: </span>
               {m.role === "assistant" && !m.error ? <Markdown className="text-sm [&_p]:my-1.5">{m.content}</Markdown> : <p className="whitespace-pre-line">{m.content}</p>}
               {m.sources && m.sources.length > 0 && (
-                <details className="mt-2 border-t pt-2 text-xs text-muted-foreground">
-                  <summary className="flex cursor-pointer items-center gap-1 font-medium"><BookOpen className="size-3.5" aria-hidden />{t("mentor.sources")} ({m.sources.length})</summary>
+                <details className="mt-2 border-t-2 border-dashed pt-2 text-xs text-muted-foreground">
+                  <summary className="flex cursor-pointer items-center gap-1 font-bold"><BookOpen className="size-3.5" aria-hidden />{t("mentor.sources")} ({m.sources.length})</summary>
                   <ol className="mt-1 list-decimal space-y-0.5 pl-5">
                     {m.sources.map((s) => (
                       <li key={s.n}>{t("mentor.sourceRow", { book: s.book, grade: s.grade, page: s.page ? t("mentor.page", { page: s.page }) : "" })}{s.chapter ? ` · ${s.chapter}` : ""}</li>

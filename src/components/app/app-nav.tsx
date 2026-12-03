@@ -30,7 +30,7 @@ export function AppNav({ items, variant }: { items: NavItem[]; variant: "side" |
   const t = useTranslations("nav");
   const all = [...items, { href: "/account", label: "account", icon: "user" }];
   return (
-    <ul className={variant === "side" ? "space-y-1" : "flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none]"}>
+    <ul className={variant === "side" ? "space-y-0.5" : "flex gap-2 overflow-x-auto px-0.5 pt-0.5 pb-1.5 [scrollbar-width:none]"}>
       {all.map((i) => {
         const Icon = ICONS[i.icon] ?? Home;
         const active = isActive(pathname, i.href, all);
@@ -40,13 +40,14 @@ export function AppNav({ items, variant }: { items: NavItem[]; variant: "side" |
               href={i.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                variant === "side" ? "rounded-2xl px-3.5 py-3 text-sm" : "h-10 rounded-full px-4 text-sm whitespace-nowrap shadow-soft",
+                "flex items-center gap-3 border-2 text-sm font-bold transition-colors focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none",
+                variant === "side" ? "rounded-[10px] px-3 py-2.5" : "h-10 rounded-[10px] px-3.5 whitespace-nowrap",
+                /* активный пункт — жёлтый стикер */
                 active
-                  ? "btn-glow text-white"
+                  ? "border-sticker-line bg-st-butter text-sticker-ink shadow-hard-sm"
                   : variant === "side"
-                    ? "text-foreground/75 hover:bg-secondary hover:text-secondary-foreground"
-                    : "bg-card text-foreground/75 hover:text-secondary-foreground",
+                    ? "border-transparent text-foreground/80 hover:bg-muted hover:text-foreground"
+                    : "border-line bg-card text-foreground/80 hover:bg-muted hover:text-foreground",
               )}
             >
               <Icon className="size-4 shrink-0" aria-hidden />

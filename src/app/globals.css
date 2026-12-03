@@ -2,22 +2,43 @@
 @import "../../node_modules/tw-animate-css/dist/tw-animate.css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Тёмная тема включается атрибутом data-theme="dark" на <html> (см. src/lib/theme.ts) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-heading: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Segoe Print", cursive;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-inter);
-  --color-brand: var(--brand);
-  --color-brand-light: var(--brand-light);
-  --color-brand-deep: var(--brand-deep);
-  --color-ink: var(--ink);
-  --shadow-soft: var(--shadow-soft);
-  --shadow-glow: var(--shadow-glow);
+
+  /* Тетрадь: линии, ручка, маркер, стикеры */
+  --color-line: var(--line);
+  --color-sticker-line: var(--sticker-line);
+  --color-sticker-ink: var(--sticker-ink);
+  --color-shadow-ink: var(--shadow-ink);
+  --color-pen: var(--pen);
+  --color-marker: var(--marker);
+  --color-st-peach: var(--st-peach);
+  --color-st-mint: var(--st-mint);
+  --color-st-lilac: var(--st-lilac);
+  --color-st-sky: var(--st-sky);
+  --color-st-butter: var(--st-butter);
+  --color-st-rose: var(--st-rose);
+  --color-st-paper: var(--st-paper);
+  --color-notebook: var(--notebook);
+  --color-notebook-foreground: var(--notebook-foreground);
+  --color-notebook-muted: var(--notebook-muted);
+
+  /* Жёсткие тени без размытия — как у наклеенного стикера */
+  --shadow-hard-sm: 2px 2px 0 0 var(--shadow-ink);
+  --shadow-hard: 4px 4px 0 0 var(--shadow-ink);
+  --shadow-hard-lg: 6px 6px 0 0 var(--shadow-ink);
+  --shadow-pen: 3px 3px 0 0 var(--btn-shadow);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -56,128 +77,321 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ——— День: тетрадный лист в клетку, синие чернила, красная ручка, жёлтый маркер ———
+   Контраст текста: foreground 14:1, muted 5.9:1, pen 4.8:1, success 4.9:1, warning 5.4:1 (на фоне листа). */
 :root {
-  /* Палитра в стиле juz40: холодный серый фон, белые карточки, бирюзово-синий бренд */
-  --background: #f0f1f5;
-  --foreground: #1f293e;
-  --card: #ffffff;
-  --card-foreground: #1f293e;
-  --popover: #ffffff;
-  --popover-foreground: #1f293e;
-  --primary: #1c7192; /* контраст: 5.5:1 на белом, 4.9:1 на фоне */
-  --primary-foreground: #ffffff;
-  --brand: #2898bd;
-  --brand-light: #4dafd4;
-  --brand-deep: #285b6e;
-  --ink: #121a2b;
-  --secondary: #e7f6fc;
-  --secondary-foreground: #1d6680;
-  --muted: #f0f1f5;
-  --muted-foreground: #556079;
-  --accent: #e7f6fc;
-  --accent-foreground: #1d6680;
-  --destructive: #d92d2d;
-  --border: #e3e6ee;
-  --input: #d8dbe3;
-  --ring: #2898bd;
-  --chart-1: #2898bd;
-  --chart-2: #31a961;
-  --chart-3: #eeba1b;
-  --chart-4: #fc5555;
-  --chart-5: #783ef4;
-  --radius: 1rem;
-  --success: #23824a;
-  --warning: #85660a;
-  --shadow-soft: 0 8px 32px -8px rgb(10 48 124 / 0.12), 0 2px 6px -2px rgb(10 48 124 / 0.06);
-  --shadow-glow: 0 8px 24px -6px rgb(40 152 189 / 0.55);
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1f293e;
-  --sidebar-primary: #1c7192;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e7f6fc;
-  --sidebar-accent-foreground: #1d6680;
-  --sidebar-border: #e3e6ee;
-  --sidebar-ring: #2898bd;
+  --background: #faf6ec;
+  --foreground: #1e2440;
+  --card: #fffdf7;
+  --card-foreground: #1e2440;
+  --popover: #fffdf7;
+  --popover-foreground: #1e2440;
+  --primary: #1e2a5a;
+  --primary-foreground: #fffdf7;
+  --secondary: #f0eadb;
+  --secondary-foreground: #1e2a5a;
+  --muted: #f0eadb;
+  --muted-foreground: #585e78;
+  --accent: #fff1b5;
+  --accent-foreground: #1e2440;
+  --destructive: #b3261e; /* текст ошибки: 6.4:1 на карточке, 5.6:1 на розовой подложке */
+  --border: #dcd3bf;
+  --input: #868ca3; /* рамка поля ввода: 3.5:1 к фону карточки */
+  --ring: #3d63dd;
+  --radius: 0.625rem;
+  --success: #1f7a4d;
+  --warning: #8a5a00;
+
+  --line: #1e2a5a;
+  --sticker-line: #1e2a5a;
+  --sticker-ink: #1e2440;
+  --shadow-ink: #1e2a5a;
+  --btn-shadow: #c8372d;
+  --pen-base: #c8372d;
+  --pen: var(--pen-base);
+  --marker: #ffe27a;
+  --marker-from: 46%;
+  --grid: rgb(30 42 90 / 0.07);
+  --tape-a: rgb(201 182 255 / 0.8);
+  --tape-b: rgb(255 253 247 / 0.7);
+
+  --st-peach: #ffc4a3;
+  --st-mint: #abe7cc;
+  --st-lilac: #d6c8ff;
+  --st-sky: #addaff;
+  --st-butter: #ffe58f;
+  --st-rose: #ffc6d9;
+  --st-paper: #fffdf7;
+  /* на стикерах текст всегда тёмный, в обеих темах */
+  --sticker-pen: #a3241b; /* ≥4.8:1 на всех стикерах */
+  --sticker-muted: #454b66;
+
+  /* обложка тетради: тёмно-синий блок */
+  --notebook: #1e2a5a;
+  --notebook-foreground: #fffdf7;
+  --notebook-muted: #c9cde0; /* 8.5:1 */
+
+  --chart-1: #2f4bb8;
+  --chart-2: #1f7a4d;
+  --chart-3: #b07800;
+  --chart-4: #c8372d;
+  --chart-5: #6b4fd8;
+
+  --sidebar: #fffdf7;
+  --sidebar-foreground: #1e2440;
+  --sidebar-primary: #1e2a5a;
+  --sidebar-primary-foreground: #fffdf7;
+  --sidebar-accent: #fff1b5;
+  --sidebar-accent-foreground: #1e2440;
+  --sidebar-border: #dcd3bf;
+  --sidebar-ring: #3d63dd;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* ——— Ночь: тёмно-синяя тетрадь, мел вместо чернил, стикеры остаются тёплыми ———
+   Контраст текста на карточке: foreground 12.9:1, muted 7.1:1, pen 7.1:1, success 8.9:1. */
+[data-theme="dark"] {
+  --background: #141a2b;
+  --foreground: #ece7da;
+  --card: #1b2237;
+  --card-foreground: #ece7da;
+  --popover: #1b2237;
+  --popover-foreground: #ece7da;
+  --primary: #f3d36b;
+  --primary-foreground: #141a2b;
+  --secondary: #242c46;
+  --secondary-foreground: #ece7da;
+  --muted: #212941;
+  --muted-foreground: #a9afc4;
+  --accent: #2c3656;
+  --accent-foreground: #ece7da;
+  --destructive: #ff8e7c;
+  --border: #2d3653;
+  --input: #66709a; /* 3.1:1 к фону карточки */
+  --ring: #8eb1ff;
+  --success: #7dd3a5;
+  --warning: #f2c76a;
+
+  --line: #3e4a70;
+  --sticker-line: #080b15;
+  --sticker-ink: #141a2b;
+  --shadow-ink: #080b15;
+  --btn-shadow: #080b15;
+  --pen-base: #ff8e7c;
+  --marker: rgb(243 211 107 / 0.55);
+  --marker-from: 66%;
+  --grid: rgb(236 231 218 / 0.045);
+  --tape-a: rgb(185 170 240 / 0.55);
+  --tape-b: rgb(236 231 218 / 0.25);
+
+  --st-peach: #eba685;
+  --st-mint: #8dd2b2;
+  --st-lilac: #b9aaf0;
+  --st-sky: #92c3ea;
+  --st-butter: #ecd27a;
+  --st-rose: #ebaac2;
+  --st-paper: #f1ece0;
+  --sticker-pen: #861e17; /* стикеры ночью темнее — ручка тоже темнее: ≥4.5:1 */
+  --sticker-muted: #3a3f57;
+
+  --notebook: #0d1222;
+  --notebook-foreground: #ece7da;
+  --notebook-muted: #a9afc4;
+
+  --chart-1: #92c3ea;
+  --chart-2: #7dd3a5;
+  --chart-3: #f2c76a;
+  --chart-4: #ff8e7c;
+  --chart-5: #b9aaf0;
+
+  --sidebar: #1b2237;
+  --sidebar-foreground: #ece7da;
+  --sidebar-primary: #f3d36b;
+  --sidebar-primary-foreground: #141a2b;
+  --sidebar-accent: #2c3656;
+  --sidebar-accent-foreground: #ece7da;
+  --sidebar-border: #2d3653;
+  --sidebar-ring: #8eb1ff;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    color-scheme: light;
   }
-}
-@layer base {
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* клетка тетрадного листа: 24 px */
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+  ::selection {
+    background: #ffe27a;
+    color: #1e2440;
+  }
   h1, h2, h3 { @apply font-heading tracking-tight; }
+  h1 { font-weight: 900; }
   button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
 }
 
+/* Лист бумаги поверх тетради: карточки, панели, списки */
+@utility sheet {
+  --pen: var(--pen-base);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 0 var(--shadow-ink);
+}
+
+/* Строка длинного списка: тот же лист, но тень тоньше, чтобы список не рябил */
+@utility sheet-row {
+  --pen: var(--pen-base);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 0 var(--shadow-ink);
+}
+
+/* Стикер: цветная заливка задаётся отдельно (bg-st-*), текст всегда тёмный */
+@utility sticker {
+  --pen: var(--sticker-pen);
+  --muted-foreground: var(--sticker-muted);
+  color: var(--sticker-ink);
+  border: 2px solid var(--sticker-line);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 0 var(--shadow-ink);
+}
+
+/* «Приподнять» при наведении и «прижать» при нажатии */
+@utility lift {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 0 var(--shadow-ink);
+  }
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--shadow-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover, &:active { transform: none; }
+  }
+}
+
+/* Жёлтый маркер по тексту. Ночью — полоса под строкой, чтобы светлый текст оставался читаемым */
+@utility marker {
+  background-image: linear-gradient(
+    to bottom,
+    transparent var(--marker-from),
+    var(--marker) var(--marker-from),
+    var(--marker) 92%,
+    transparent 92%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-inline: 0.12em;
+}
+
+/* Подчёркивание от руки красной ручкой */
+@utility pen-underline {
+  position: relative;
+  display: inline-block;
+  &::after {
+    content: "";
+    position: absolute;
+    left: -3%;
+    right: -3%;
+    bottom: -0.2em;
+    height: 0.38em;
+    background: var(--pen);
+    pointer-events: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 45 3 120 2 197 6' stroke='black' stroke-width='4' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M26 13 C 80 9 140 8 180 11' stroke='black' stroke-width='2.5' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 45 3 120 2 197 6' stroke='black' stroke-width='4' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M26 13 C 80 9 140 8 180 11' stroke='black' stroke-width='2.5' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  }
+}
+
+/* Обвести ручкой (число, балл) */
+@utility pen-circle {
+  position: relative;
+  display: inline-block;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -0.22em -0.42em;
+    background: var(--pen);
+    pointer-events: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='none'%3E%3Cpath d='M64 5 C 24 3 4 17 5 31 C 6 49 40 57 70 54 C 100 51 117 40 115 25 C 113 11 90 3 56 6 C 44 7 35 10 28 14' stroke='black' stroke-width='3' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60' preserveAspectRatio='none'%3E%3Cpath d='M64 5 C 24 3 4 17 5 31 C 6 49 40 57 70 54 C 100 51 117 40 115 25 C 113 11 90 3 56 6 C 44 7 35 10 28 14' stroke='black' stroke-width='3' fill='none' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  }
+}
+
+/* Полоска цветного скотча сверху стикера */
+@utility tape {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 88px;
+    height: 24px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: repeating-linear-gradient(-45deg, var(--tape-a) 0 7px, var(--tape-b) 7px 14px);
+    pointer-events: none;
+  }
+}
+
+/* Ссылка в тексте: подчёркнута красной ручкой */
+@utility link-pen {
+  font-weight: 700;
+  text-decoration-line: underline;
+  text-decoration-color: var(--pen);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  &:hover {
+    color: var(--pen);
+  }
+}
+
+/* Штриховка карандашом — заливка прогресс-полосок */
+@utility hatch {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 5px, rgb(255 255 255 / 0.35) 5px 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Текст конспектов и новостей */
 .prose-content { @apply text-base leading-7; }
-.prose-content h1 { @apply mt-6 mb-3 text-2xl font-bold; }
-.prose-content h2 { @apply mt-6 mb-3 text-xl font-bold; }
-.prose-content h3 { @apply mt-5 mb-2 text-lg font-semibold; }
+.prose-content h1 { @apply mt-6 mb-3 text-2xl font-extrabold; }
+.prose-content h2 { @apply mt-7 mb-3 text-xl font-extrabold; }
+.prose-content h3 { @apply mt-5 mb-2 text-lg font-bold; }
 .prose-content p { @apply my-3; }
 .prose-content ul { @apply my-3 list-disc pl-6; }
 .prose-content ol { @apply my-3 list-decimal pl-6; }
 .prose-content li { @apply my-1; }
-.prose-content a { @apply text-primary underline underline-offset-4; }
-.prose-content blockquote { @apply my-4 border-l-4 border-primary/40 pl-4 italic text-muted-foreground; }
+.prose-content li::marker { color: var(--pen); }
+.prose-content a { @apply font-semibold text-foreground underline decoration-pen decoration-2 underline-offset-4 hover:text-pen; }
+.prose-content blockquote { @apply my-4 border-l-4 border-pen pl-4 text-muted-foreground; }
 .prose-content table { @apply my-4 w-full border-collapse text-sm; }
 .prose-content th, .prose-content td { @apply border border-border px-3 py-2 text-left; }
+.prose-content th { @apply bg-muted font-bold; }
 .prose-content code { @apply rounded bg-muted px-1 py-0.5 text-sm; }
-.prose-content img { @apply my-4 rounded-xl; }
-.prose-content strong { @apply font-semibold; }
-
-/* ——— Элементы стиля juz40 ——— */
-.btn-glow {
-  background-image: linear-gradient(135deg, #1a6886 0%, #227fa2 100%);
-  box-shadow: var(--shadow-glow);
-}
-.btn-glow:hover { background-image: linear-gradient(135deg, #175d78 0%, #1c7192 100%); }
-.text-gradient {
-  background: linear-gradient(90deg, #1c7192, #2898bd);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.surface { @apply rounded-3xl bg-card shadow-soft; }
-.bg-ink-gradient { background-image: linear-gradient(110deg, #121a2b 0%, #1a3a4a 60%, #1e4d5f 100%); }
-.bg-brand-gradient { background-image: linear-gradient(135deg, #155a75 0%, #1a6886 50%, #1d7596 100%); }
+.prose-content img { @apply my-4 rounded-xl border-2 border-line; }
+.prose-content strong { @apply font-extrabold; }
+.prose-content hr { @apply my-6 border-t-2 border-dashed border-border; }

@@ -37,7 +37,8 @@
     "somethingWrong": "Something went wrong",
     "tryAgain": "Try again",
     "notFound": "Page not found",
-    "toHome": "Go to home"
+    "toHome": "Go to home",
+    "darkTheme": "Dark mode"
   },
   "nav": {
     "home": "Home",

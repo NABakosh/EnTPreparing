@@ -13,9 +13,9 @@ export function PasswordPrompt() {
   const [pending, start] = useTransition();
   if (hidden) return null;
   return (
-    <div role="status" className="mb-6 flex flex-col gap-3 rounded-2xl border border-primary/30 bg-secondary p-4 sm:flex-row sm:items-center">
-      <KeyRound className="size-6 shrink-0 text-secondary-foreground" aria-hidden />
-      <p className="flex-1 text-sm font-medium text-secondary-foreground">{t("changePrompt")}</p>
+    <div role="status" className="sticker mb-7 flex flex-col gap-3 bg-st-butter p-4 sm:flex-row sm:items-center">
+      <KeyRound className="size-6 shrink-0" aria-hidden />
+      <p className="flex-1 text-sm font-bold">{t("changePrompt")}</p>
       <div className="flex gap-2">
         <Link href="/account" className={buttonVariants({ size: "sm" })}>{t("changeNow")}</Link>
         <Button

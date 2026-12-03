@@ -18,7 +18,7 @@ export default async function AdminTopicPage({ params }: PageProps<"/admin/conte
   const locale = (await getLocale()) as Locale;
   return (
     <div className="space-y-4">
-      <Link href={`/admin/content/${tp.module.subjectId}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+      <Link href={`/admin/content/${tp.module.subjectId}`} className="inline-flex items-center gap-1 text-sm font-bold decoration-pen decoration-2 underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden />{pickText(tp.module.subject, "name", locale)} · {pickText(tp.module, "title", locale)}
       </Link>
       <PageHeader title={t("content.topicEdit")} description={pickText(tp, "title", locale)} />

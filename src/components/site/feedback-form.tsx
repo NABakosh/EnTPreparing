@@ -48,7 +48,7 @@ export function FeedbackForm() {
         <Label htmlFor="fb-message">{t("landing.feedbackMessage")}</Label>
         <Textarea id="fb-message" name="message" required minLength={5} maxLength={3000} rows={5} />
       </div>
-      <Button type="submit" size="lg" disabled={pending} className="btn-glow w-full sm:w-auto sm:px-10">
+      <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto sm:px-10">
         {pending ? t("common.loading") : t("landing.feedbackSend")}
       </Button>
       {done && (

@@ -22,7 +22,7 @@ export default async function AdminQuestionPage({ params }: PageProps<"/admin/qu
   const statuses = (["DRAFT", "REVIEW", "PUBLISHED", "REJECTED"] as const).filter((s) => s !== q.status);
   return (
     <div className="space-y-4">
-      <Link href="/admin/questions" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("questions.title")}</Link>
+      <Link href="/admin/questions" className="inline-flex items-center gap-1 text-sm font-bold decoration-pen decoration-2 underline-offset-4 hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("questions.title")}</Link>
       <PageHeader title={t("questions.editTitle")} />
       <QuestionBadges status={q.status} aiGenerated={q.aiGenerated} isDemo={q.isDemo} needsReviewKk={q.needsReviewKk} type={q.type} />
       <Panel>

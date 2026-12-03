@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Caveat, Nunito } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Analytics } from "@vercel/analytics/next";
+import { ThemeSync } from "@/components/site/theme-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import { BRAND, type Locale } from "@/config/site";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
+/* Оба шрифта с полной казахской кириллицей (Ә Ғ Қ Ң Ө Ұ Ү Һ І) — проверено по cmap. */
+const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin", "cyrillic", "cyrillic-ext"] });
 
 const META: Record<Locale, { tagline: string; description: string }> = {
   kk: { tagline: "ҰБТ-ға дайындық", description: "ҰБТ-ға тегін дайындық платформасы" },
@@ -20,13 +24,24 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { default: `${BRAND} — ${m.tagline}`, template: `%s · ${BRAND}` }, description: m.description };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f0f1f5" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf6ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#141a2b" },
+  ],
+};
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
-      <body className="flex min-h-full flex-col bg-background" suppressHydrationWarning>
+    <html lang={locale} className={`${nunito.variable} ${caveat.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        <ThemeSync />
         <NextIntlClientProvider>
           {children}
           <Toaster position="top-center" />

@@ -71,11 +71,11 @@ export function QuizRunner({ attemptId, questions, initialAnswers }: { attemptId
             aria-current={i === idx ? "step" : undefined}
             aria-label={t("student.question", { n: i + 1, total: questions.length })}
             className={cn(
-              "grid size-9 place-items-center rounded-lg border text-sm font-semibold",
-              i === idx && "ring-3 ring-ring/50",
-              checked[x.id]?.isCorrect && "border-success bg-success text-white",
-              checked[x.id] && !checked[x.id].isCorrect && "border-destructive bg-destructive text-white",
-              !checked[x.id] && "bg-card",
+              "grid size-9 place-items-center rounded-lg border-2 text-sm font-extrabold transition-transform",
+              i === idx ? "-translate-y-0.5 border-line shadow-hard-sm" : "border-border hover:border-line",
+              checked[x.id]?.isCorrect && "border-success bg-success text-background",
+              checked[x.id] && !checked[x.id].isCorrect && "border-destructive bg-destructive text-background",
+              !checked[x.id] && (i === idx ? "bg-st-butter text-sticker-ink" : "bg-card"),
             )}
           >
             {i + 1}
@@ -83,15 +83,15 @@ export function QuizRunner({ attemptId, questions, initialAnswers }: { attemptId
         ))}
       </nav>
 
-      <article className="space-y-4 rounded-3xl border border-transparent bg-card shadow-soft p-4 sm:p-6">
+      <article className="sheet space-y-5 p-5 sm:p-7">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span>{t("student.question", { n: idx + 1, total: questions.length })}</span>
-          <span>·</span>
+          <span className="font-hand text-xl leading-none font-bold text-pen">{t("student.question", { n: idx + 1, total: questions.length })}</span>
+          <span aria-hidden>·</span>
           <span>{q.type === "MULTIPLE" ? t("student.multipleHint") : t("student.singleHint")}</span>
           {q.isDemo && <Badge variant="outline">{t("student.demoBadge")}</Badge>}
         </div>
-        {q.kkMissing && <p className="text-sm text-warning">{t("common.kkMissing")}</p>}
-        <div id={`q-${q.id}`} className="text-lg font-medium">
+        {q.kkMissing && <p className="text-sm font-semibold text-warning">{t("common.kkMissing")}</p>}
+        <div id={`q-${q.id}`} className="text-lg font-semibold">
           <Markdown>{q.text}</Markdown>
         </div>
         <OptionList
@@ -105,8 +105,8 @@ export function QuizRunner({ attemptId, questions, initialAnswers }: { attemptId
           disabled={!!c || pending}
         />
         {c && (
-          <div role="status" className={cn("rounded-xl p-4", c.isCorrect ? "bg-success/10" : "bg-destructive/10")}>
-            <p className={cn("flex items-center gap-2 font-semibold", c.isCorrect ? "text-success" : "text-destructive")}>
+          <div role="status" className={cn("rounded-xl border-2 border-dashed p-4", c.isCorrect ? "border-success bg-success/10" : "border-destructive bg-destructive/10")}>
+            <p className={cn("flex items-center gap-2 font-extrabold", c.isCorrect ? "text-success" : "text-destructive")}>
               {c.isCorrect ? <CheckCircle2 className="size-5" aria-hidden /> : <XCircle className="size-5" aria-hidden />}
               {c.isCorrect ? t("student.correct") : c.points > 0 ? t("student.partial") : t("student.wrong")}
             </p>

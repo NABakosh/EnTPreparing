@@ -22,7 +22,7 @@ export default async function AdminSubjectPage({ params }: PageProps<"/admin/con
   const locale = (await getLocale()) as Locale;
   return (
     <div className="space-y-6">
-      <Link href="/admin/content" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("content.title")}</Link>
+      <Link href="/admin/content" className="inline-flex items-center gap-1 text-sm font-bold decoration-pen decoration-2 underline-offset-4 hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("content.title")}</Link>
       <PageHeader title={pickText(s, "name", locale)} />
       <Panel title={t("content.editSubject")}>
         <SubjectForm id={s.id} initial={{ slug: s.slug, nameRu: s.nameRu, nameKk: s.nameKk, nameEn: s.nameEn, mandatory: s.mandatory, order: s.order }} />
@@ -41,7 +41,7 @@ export default async function AdminSubjectPage({ params }: PageProps<"/admin/con
           </details>
           <ol className="mt-4 space-y-2">
             {m.topics.map((tp) => (
-              <li key={tp.id} className="flex flex-wrap items-center gap-2 rounded-xl border p-3">
+              <li key={tp.id} className="flex flex-wrap items-center gap-2 rounded-xl border-2 p-3">
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{pickText(tp, "title", locale)}</div>
                   <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">

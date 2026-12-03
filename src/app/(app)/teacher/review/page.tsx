@@ -48,7 +48,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/teacher/r
             const sfx = { ru: "Ru", kk: "Kk", en: "En" } as const;
             const correct = q.correct as number[];
             return (
-              <li key={q.id} className="space-y-4 rounded-3xl border border-transparent bg-card shadow-soft p-4 sm:p-5">
+              <li key={q.id} className="space-y-4 sheet p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="flex items-center gap-2 text-sm font-medium">
                     <input type="checkbox" name="ids" value={q.id} form={BULK_FORM} className="size-5 accent-primary" />
@@ -62,8 +62,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/teacher/r
                     const text = q[`text${sfx[lang]}`];
                     const expl = q[`explanation${sfx[lang]}`];
                     return (
-                    <section key={lang} lang={lang} className="space-y-2 rounded-xl bg-muted/50 p-3" aria-label={t(`questions.${lang}`)}>
-                      <div className="text-xs font-semibold text-muted-foreground uppercase">{t(`questions.${lang}`)}</div>
+                    <section key={lang} lang={lang} className="space-y-2 rounded-xl border-2 border-dashed border-border p-3" aria-label={t(`questions.${lang}`)}>
+                      <div className="text-xs font-extrabold text-muted-foreground uppercase">{t(`questions.${lang}`)}</div>
                       {text ? <Markdown className="text-sm">{text}</Markdown> : <p className="text-sm text-warning">{t(lang === "en" ? "questions.missingEn" : "questions.missingKk")}</p>}
                       <ol className="space-y-1 text-sm">
                         {opts.map((o, i) => (

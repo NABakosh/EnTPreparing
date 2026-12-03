@@ -22,7 +22,7 @@ export default async function ReviewEditPage({ params }: PageProps<"/teacher/rev
   const topics = await topicSelectOptions(actor, (await getLocale()) as Locale);
   return (
     <div className="space-y-4">
-      <Link href="/teacher/review" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("questions.reviewTitle")}</Link>
+      <Link href="/teacher/review" className="inline-flex items-center gap-1 text-sm font-bold decoration-pen decoration-2 underline-offset-4 hover:underline"><ArrowLeft className="size-4" aria-hidden />{t("questions.reviewTitle")}</Link>
       <PageHeader title={t("questions.editTitle")} />
       <Panel>
         <QuestionEditor

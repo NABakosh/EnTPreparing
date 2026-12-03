@@ -24,12 +24,12 @@ export default async function CertificatePage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t("cert.title")} description={t("cert.text", { pct: threshold })} />
       {certs.map((c) => (
-        <section key={c.id} className="flex flex-col gap-4 rounded-3xl border-2 border-primary/30 bg-secondary p-5 sm:flex-row sm:items-center">
-          <Award className="size-12 shrink-0 text-primary" aria-hidden />
+        <section key={c.id} className="sticker tape flex flex-col gap-4 bg-st-mint p-5 pt-7 sm:flex-row sm:items-center">
+          <Award className="size-12 shrink-0" strokeWidth={1.75} aria-hidden />
           <div className="flex-1">
-            <p className="font-semibold text-secondary-foreground">{t("cert.issued", { number: c.number, date: fmtDate(c.issuedAt, locale) })}</p>
-            {c.profilePair && <p className="text-sm text-secondary-foreground">{pickText(c.profilePair.subject1, "name", locale)} — {pickText(c.profilePair.subject2, "name", locale)}</p>}
-            <Link href={`/verify/${c.number}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">{t("cert.verifyLink")}</Link>
+            <p className="font-extrabold">{t("cert.issued", { number: c.number, date: fmtDate(c.issuedAt, locale) })}</p>
+            {c.profilePair && <p className="text-sm font-semibold">{pickText(c.profilePair.subject1, "name", locale)} — {pickText(c.profilePair.subject2, "name", locale)}</p>}
+            <Link href={`/verify/${c.number}`} className="text-sm link-pen">{t("cert.verifyLink")}</Link>
           </div>
           <a href={`/api/certificates/${c.number}/pdf`} className={buttonVariants({ size: "lg" })}><Download aria-hidden /> {t("cert.download")}</a>
         </section>
@@ -43,7 +43,7 @@ export default async function CertificatePage() {
             {comp.modules.map((m) => {
               const ok = m.total > 0 && m.done === m.total;
               return (
-                <li key={m.id} className="flex items-center gap-2 text-sm">
+                <li key={m.id} className="flex items-center gap-2 text-sm font-semibold">
                   {ok ? <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden /> : <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden />}
                   <span>{t("cert.moduleRow", { subject: pickText({ nameRu: m.subjectRu, nameKk: m.subjectKk }, "name", locale), module: pickText(m, "title", locale), done: m.done, total: m.total })}</span>
                 </li>

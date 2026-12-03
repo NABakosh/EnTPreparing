@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import {
-  ArrowRight, Atom, Award, BarChart3, BookOpen, Bot, Calculator, CheckCircle2, ClipboardCheck, Gift, Globe2, Languages, ListChecks, Phone, Plus, Timer, Users,
-} from "lucide-react";
+import { ArrowRight, Phone, Plus } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { buttonVariants } from "@/components/ui/button";
 import { Countdown } from "@/components/site/countdown";
-import { DecorTile, Swirl } from "@/components/site/decor";
+import { ArrowDoodle, StarDoodle, TickDoodle } from "@/components/site/decor";
 import { FeedbackForm } from "@/components/site/feedback-form";
 import { NewsCard } from "@/components/site/news-card";
 import { SocialLinks } from "@/components/site/socials";
@@ -22,186 +20,162 @@ export const dynamic = "force-dynamic";
 
 function Section({ id, title, text, children, className }: { id?: string; title: string; text?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("scroll-mt-24", className)}>
+    <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("scroll-mt-20", className)}>
       <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-        <h2 id={id ? `${id}-title` : undefined} className="mx-auto max-w-3xl text-center text-3xl font-bold sm:text-4xl">{title}</h2>
-        {text && <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground">{text}</p>}
+        <h2 id={id ? `${id}-title` : undefined} className="max-w-3xl text-3xl leading-tight font-black sm:text-[2.6rem]">{title}</h2>
+        {text && <p className="mt-3 max-w-2xl text-muted-foreground">{text}</p>}
         <div className="mt-10">{children}</div>
       </div>
     </section>
   );
 }
 
+/* Карточки преимуществ: стикеры чередуются с белыми листами */
+const FEATURES = [
+  { k: "free", card: "sticker bg-st-butter" },
+  { k: "format", card: "sheet" },
+  { k: "bilingual", card: "sticker bg-st-sky" },
+  { k: "explain", card: "sheet" },
+  { k: "stats", card: "sticker bg-st-mint" },
+  { k: "family", card: "sheet" },
+] as const;
+
+const STEPS = [
+  { k: "theory", dot: "bg-st-peach", tilt: "lg:-rotate-1" },
+  { k: "tests", dot: "bg-st-lilac", tilt: "lg:rotate-1" },
+  { k: "exam", dot: "bg-st-sky", tilt: "lg:-rotate-[0.6deg]" },
+  { k: "cert", dot: "bg-st-butter", tilt: "lg:rotate-[1.2deg]" },
+] as const;
+
 export default async function LandingPage() {
   const t = await getTranslations("landing");
   const locale = (await getLocale()) as Locale;
   const [settings, news, subjects] = await Promise.all([getSettings(), latestNews(3), listSubjects()]);
-
-  const features = [
-    { k: "free", Icon: Gift },
-    { k: "format", Icon: Timer },
-    { k: "bilingual", Icon: Languages },
-    { k: "explain", Icon: ListChecks },
-    { k: "stats", Icon: BarChart3 },
-    { k: "family", Icon: Users },
-  ] as const;
-  const steps = [
-    { k: "theory", Icon: BookOpen },
-    { k: "tests", Icon: ClipboardCheck },
-    { k: "exam", Icon: Timer },
-    { k: "cert", Icon: Award },
-  ] as const;
   const phone = settings.contacts.phone;
   const hasSocials = Object.values(settings.socials).some(Boolean);
 
   return (
     <>
-      {/* Hero: коллаж плиток с плашками-фактами, крупный заголовок по центру, тёмная CTA-плашка */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden className="mx-auto mt-6 max-w-6xl px-4">
-          <div className="relative grid h-56 grid-cols-3 items-end gap-3 sm:h-72 sm:grid-cols-5 sm:gap-4">
-            <DecorTile tone="rose" className="hidden h-[75%] sm:block"><Globe2 className="size-14 opacity-90" /></DecorTile>
-            <DecorTile tone="mint" className="h-[88%]"><Calculator className="size-14 opacity-90" /></DecorTile>
-            <DecorTile tone="teal" className="h-full"><BookOpen className="size-16 opacity-90" /></DecorTile>
-            <DecorTile tone="blue" className="h-[88%]"><Atom className="size-14 opacity-90" /></DecorTile>
-            <DecorTile tone="ink" className="hidden h-[75%] sm:block"><Award className="size-14 opacity-90" /></DecorTile>
-            <span className="absolute bottom-6 left-1 hidden -rotate-3 rounded-2xl bg-white/95 px-4 py-2.5 text-center text-sm font-bold text-foreground shadow-soft sm:block md:left-[14%]">
-              {t("features.free.title")}
-            </span>
-            <span className="absolute top-1/3 right-1 hidden rotate-2 rounded-2xl bg-white/95 px-4 py-2.5 text-center text-sm font-bold text-foreground shadow-soft sm:block md:right-[14%]">
-              {t("features.format.title")}
-            </span>
-          </div>
-        </div>
-        <div className="mx-auto max-w-6xl px-4 pt-8 pb-12 text-center sm:pt-10 sm:pb-16">
-          <p className="inline-flex rounded-full bg-secondary px-4 py-1.5 text-sm font-semibold text-secondary-foreground">{t("heroBadge")}</p>
-          <h1 className="mx-auto mt-5 max-w-4xl text-4xl leading-[1.1] font-bold sm:text-5xl lg:text-6xl">
-            {t("heroTitleBefore")}
-            <span className="text-gradient">{t("heroTitleHighlight")}</span>
-            {t("heroTitleAfter")}
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">{t("heroText")}</p>
-
-          <div className="mt-10 grid items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
-            <div className="order-2 hidden text-left lg:order-1 lg:block">
-              {phone && (
-                <>
-                  <p className="font-heading font-bold">{t("contacts")}</p>
-                  <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-primary underline underline-offset-4">
-                    <Phone className="size-4" aria-hidden />
-                    {phone}
-                  </a>
-                </>
-              )}
-            </div>
-            <div className="bg-ink-gradient order-1 mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-[2rem] p-3 shadow-soft sm:flex-row sm:p-3.5 lg:order-2">
-              <Link href="/login" className={cn(buttonVariants({ size: "lg" }), "btn-glow h-14 w-full rounded-2xl px-8 sm:w-auto")}>
+      {/* Первый экран: заголовок с маркером слева, лист с обратным отсчётом и стикеры справа */}
+      <section>
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pt-10 pb-16 sm:pt-16 lg:grid-cols-[1.12fr_1fr] lg:gap-16 lg:pb-24">
+          <div>
+            <p className="inline-block -rotate-2 font-hand text-[1.65rem] leading-tight font-bold text-pen sm:text-[1.9rem]">{t("heroBadge")}</p>
+            <h1 className="mt-3 text-[2.6rem] leading-[1.05] font-black sm:text-6xl lg:text-[4.1rem]">
+              {t("heroTitleBefore")}
+              <span className="marker">{t("heroTitleHighlight")}</span>
+              {t("heroTitleAfter")}
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">{t("heroText")}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-5">
+              <Link href="/login" className={buttonVariants({ size: "lg" })}>
                 {t("heroCta")}
                 <ArrowRight aria-hidden />
               </Link>
-              <a href="#how" className="inline-flex items-center gap-2 rounded-xl px-3 pb-2 text-sm font-bold text-white hover:text-[#9dd9ee] sm:pb-0">
+              <a href="#how" className="pen-underline rounded-sm text-base font-extrabold focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none">
                 {t("heroSecondary")}
-                <ArrowRight className="size-4" aria-hidden />
               </a>
             </div>
-            <div className="order-3 flex flex-col items-center gap-3 lg:items-end">
-              {hasSocials && (
-                <>
-                  <p className="font-heading font-bold">{t("socialsTitle")}</p>
-                  <SocialLinks socials={settings.socials} variant="icon" />
-                </>
-              )}
+            {(phone || hasSocials) && (
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 border-t-2 border-dashed border-border pt-6">
+                {phone && (
+                  <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-2 font-bold decoration-pen decoration-2 underline-offset-4 hover:underline">
+                    <Phone className="size-4" aria-hidden />
+                    {phone}
+                  </a>
+                )}
+                {hasSocials && <SocialLinks socials={settings.socials} variant="icon" />}
+              </div>
+            )}
+          </div>
+
+          <div className="relative mx-auto w-full max-w-md pt-4 lg:max-w-none lg:pl-6">
+            <div className="sheet tape relative rotate-1 p-6 pt-8 motion-reduce:rotate-0 sm:p-8 sm:pt-10">
+              <Countdown target={settings.ubtDate} dateLabel={fmtDate(settings.ubtDate, locale)} />
             </div>
+            <p className="sticker absolute -top-3 -left-2 max-w-[60%] -rotate-6 bg-st-mint px-3 py-1.5 text-sm font-extrabold sm:-left-6 lg:left-0">
+              {t("features.free.title")}
+            </p>
+            <p className="sticker relative mt-6 ml-auto w-fit max-w-[80%] rotate-2 bg-st-peach px-4 py-2 text-sm font-extrabold sm:-mt-4 sm:-mr-3">
+              {t("features.format.title")}
+            </p>
+            <StarDoodle className="absolute -top-8 right-1 hidden size-12 text-pen sm:block" />
           </div>
         </div>
       </section>
 
       {/* Преимущества */}
       <Section id="features" title={t("featuresTitle")}>
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ k, Icon }, i) => {
-            const accent = i === 0;
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(({ k, card }, i) => (
+            <li key={k} className={cn("p-6", card)}>
+              <span aria-hidden className="pen-circle ml-1.5 font-hand text-[1.9rem] leading-none font-bold text-pen">{i + 1}</span>
+              <h3 className="mt-4 text-xl font-extrabold">{t(`features.${k}.title`)}</h3>
+              <p className="mt-2 text-[0.95rem] leading-6 text-muted-foreground">{t(`features.${k}.text`)}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* Как это работает: четыре листа, последний — обложка */}
+      <Section id="how" title={t("howTitle")}>
+        <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(({ k, dot, tilt }, i) => {
+            const last = i === STEPS.length - 1;
             return (
               <li
                 key={k}
                 className={cn(
-                  "group relative overflow-hidden rounded-3xl p-6 shadow-soft transition-transform hover:-translate-y-1",
-                  accent ? "bg-brand-gradient text-white" : "bg-card",
+                  "p-6 motion-reduce:rotate-0",
+                  tilt,
+                  last ? "rounded-2xl border-2 border-sticker-line bg-notebook text-notebook-foreground shadow-hard" : "sheet",
                 )}
               >
-                {accent && <Swirl className="absolute -right-16 -bottom-20 size-64 opacity-15" stroke="#ffffff" />}
-                <span className={cn("relative grid size-12 place-items-center rounded-2xl", accent ? "bg-white/15 text-white" : "bg-secondary text-secondary-foreground")}>
-                  <Icon className="size-6" aria-hidden />
+                <span aria-hidden className={cn("grid size-12 place-items-center rounded-full border-2 border-sticker-line text-xl font-black text-sticker-ink shadow-hard-sm", dot)}>
+                  {i + 1}
                 </span>
-                <h3 className="relative mt-5 text-xl font-bold">{t(`features.${k}.title`)}</h3>
-                <p className={cn("relative mt-2 text-sm leading-6", accent ? "text-white/90" : "text-muted-foreground")}>{t(`features.${k}.text`)}</p>
+                <h3 className="mt-5 text-lg font-extrabold">{t(`how.${k}.title`)}</h3>
+                <p className={cn("mt-1.5 text-sm leading-6", last ? "text-notebook-muted" : "text-muted-foreground")}>{t(`how.${k}.text`)}</p>
               </li>
             );
           })}
-        </ul>
-      </Section>
-
-      {/* Обратный отсчёт: синяя полоса с петлями */}
-      <section aria-label={t("countdownTitle")} className="bg-brand-gradient relative overflow-hidden">
-        <Swirl className="absolute -top-24 -left-24 size-[28rem] text-white opacity-10" />
-        <Swirl className="absolute -right-28 -bottom-32 size-[32rem] text-white opacity-10" />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20">
-          <Countdown target={settings.ubtDate} dateLabel={fmtDate(settings.ubtDate, locale)} />
-        </div>
-      </section>
-
-      {/* Как это работает */}
-      <Section id="how" title={t("howTitle")}>
-        <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(({ k, Icon }, i) => (
-            <li key={k} className="relative rounded-3xl bg-card p-6 shadow-soft">
-              <div className="flex items-center justify-between">
-                <span className="text-gradient font-heading text-5xl font-extrabold">0{i + 1}</span>
-                <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-secondary-foreground"><Icon className="size-5" aria-hidden /></span>
-              </div>
-              <h3 className="mt-5 text-lg font-bold">{t(`how.${k}.title`)}</h3>
-              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{t(`how.${k}.text`)}</p>
-            </li>
-          ))}
         </ol>
       </Section>
 
-      {/* Предметы */}
-      <Section id="subjects" title={t("subjectsTitle")} text={t("subjectsText")} className="bg-card">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {subjects.map((s) => (
-            <li
-              key={s.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-[#cfeaf5] bg-[#f2fafd] p-4 pl-5 transition-colors hover:border-brand"
-            >
-              <span className="font-semibold">{pickText(s, "name", locale)}</span>
-              <span
-                className={cn(
-                  "shrink-0 rounded-full px-3 py-1 text-xs font-bold",
-                  s.mandatory ? "bg-primary text-primary-foreground" : "border border-[#9dd9ee] bg-card text-secondary-foreground",
-                )}
-              >
-                {s.mandatory ? t("mandatory") : t("profile")}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {/* Предметы: оглавление тетради */}
+      <section id="subjects" aria-labelledby="subjects-title" className="scroll-mt-20">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1fr_1.75fr] lg:gap-16">
+          <div>
+            <h2 id="subjects-title" className="text-3xl leading-tight font-black sm:text-[2.6rem]">{t("subjectsTitle")}</h2>
+            <p className="mt-3 max-w-sm text-muted-foreground">{t("subjectsText")}</p>
+            <ArrowDoodle className="mt-8 hidden w-28 rotate-12 text-pen lg:block" />
+          </div>
+          <ul className="sheet px-5 py-4 sm:px-8 sm:py-6">
+            {subjects.map((s) => (
+              <li key={s.id} className="flex items-baseline gap-3 py-2.5">
+                <span className={cn("sm:text-[1.05rem]", s.mandatory ? "font-extrabold" : "font-semibold")}>{pickText(s, "name", locale)}</span>
+                <span aria-hidden className="min-w-6 flex-1 border-b-2 border-dotted border-border" />
+                <span className={cn("shrink-0 text-xs font-extrabold tracking-wide uppercase", s.mandatory ? "text-pen" : "text-muted-foreground")}>
+                  {s.mandatory ? t("mandatory") : t("profile")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      {/* ИИ-ментор */}
+      {/* ИИ-ментор: большой сиреневый стикер с запиской */}
       <section aria-labelledby="mentor-title">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-          <div className="bg-ink-gradient relative grid gap-8 overflow-hidden rounded-[2.5rem] p-7 text-white sm:p-12 lg:grid-cols-[1.3fr_1fr]">
-            <Swirl className="absolute -right-24 -bottom-28 size-[26rem] text-[#2898bd] opacity-30" />
-            <div className="relative">
-              <span className="btn-glow grid size-14 place-items-center rounded-2xl"><Bot className="size-7" aria-hidden /></span>
-              <h2 id="mentor-title" className="mt-5 text-3xl font-bold sm:text-4xl">{t("mentorTitle")}</h2>
-              <p className="mt-4 leading-7 text-white/85">{t("mentorText")}</p>
+          <div className="sticker grid gap-10 rounded-2xl bg-st-lilac p-7 sm:p-10 lg:grid-cols-[1.25fr_1fr] lg:p-12">
+            <div>
+              <h2 id="mentor-title" className="text-3xl leading-tight font-black sm:text-[2.6rem]">{t("mentorTitle")}</h2>
+              <p className="mt-4 max-w-xl text-base leading-7 sm:text-lg sm:leading-8">{t("mentorText")}</p>
             </div>
-            <ul className="relative space-y-3 self-center">
+            <ul className="sticker tape space-y-4 self-center bg-st-paper p-6 pt-8 lg:rotate-1 motion-reduce:rotate-0">
               {(["sources", "lang", "honest"] as const).map((k) => (
-                <li key={k} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 font-semibold backdrop-blur-sm">
-                  <CheckCircle2 className="size-5 shrink-0 text-[#6cc3e0]" aria-hidden />
+                <li key={k} className="flex items-start gap-3 font-bold">
+                  <TickDoodle className="mt-0.5 size-5 shrink-0 text-pen" />
                   {t(`mentorPoints.${k}`)}
                 </li>
               ))}
@@ -213,13 +187,13 @@ export default async function LandingPage() {
       {/* Новости */}
       {news.length > 0 && (
         <Section id="news" title={t("newsTitle")}>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {news.map((n) => (
               <NewsCard key={n.id} news={n} locale={locale} />
             ))}
           </div>
-          <div className="mt-8 text-center">
-            <Link href="/news" className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "rounded-2xl px-8")}>
+          <div className="mt-10">
+            <Link href="/news" className={buttonVariants({ variant: "outline", size: "lg" })}>
               {t("allNews")}
               <ArrowRight aria-hidden />
             </Link>
@@ -227,20 +201,23 @@ export default async function LandingPage() {
         </Section>
       )}
 
-      {/* FAQ */}
+      {/* Частые вопросы */}
       {settings.faq.length > 0 && (
-        <Section id="faq" title={t("faqTitle")} className="bg-card">
-          <Accordion className="mx-auto max-w-3xl gap-3">
+        <Section id="faq" title={t("faqTitle")}>
+          <Accordion className="max-w-3xl gap-4">
             {settings.faq.map((f, i) => (
-              <AccordionItem key={i} value={`faq-${i}`} className="rounded-2xl bg-[#ecf7fc] px-5 not-last:border-b-0 sm:px-6">
-                <AccordionTrigger className="items-center gap-4 py-5 text-base font-semibold text-[#164555] hover:no-underline sm:text-lg **:data-[slot=accordion-trigger-icon]:hidden">
+              <AccordionItem key={i} value={`faq-${i}`} className="sheet px-5 not-last:border-b-2 sm:px-6">
+                <AccordionTrigger className="items-center gap-4 py-5 text-base font-extrabold hover:no-underline sm:text-lg **:data-[slot=accordion-trigger-icon]:hidden">
                   {pickText(f, "q", locale)}
-                  <span aria-hidden className="ml-auto grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-white transition-transform group-aria-expanded/accordion-trigger:rotate-45">
-                    <Plus className="size-4" />
+                  <span
+                    aria-hidden
+                    className="ml-auto grid size-8 shrink-0 place-items-center rounded-lg border-2 border-sticker-line bg-st-butter text-sticker-ink shadow-hard-sm transition-transform group-aria-expanded/accordion-trigger:rotate-45"
+                  >
+                    <Plus className="size-4" strokeWidth={3} />
                   </span>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <p className="pb-3 text-sm leading-6 whitespace-pre-line text-[#2b3a52]">{pickText(f, "a", locale)}</p>
+                  <p className="pb-4 text-[0.95rem] leading-7 whitespace-pre-line text-muted-foreground">{pickText(f, "a", locale)}</p>
                 </AccordionContent>
               </AccordionItem>
             ))}
@@ -248,35 +225,36 @@ export default async function LandingPage() {
         </Section>
       )}
 
-      {/* Обратная связь: белая карточка с формой и синей фирменной панелью */}
-      <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-24">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-          <div className="grid overflow-hidden rounded-[2.5rem] bg-card shadow-soft lg:grid-cols-[1.25fr_1fr]">
-            <div className="p-6 sm:p-10">
-              <h2 id="feedback-title" className="text-3xl font-bold sm:text-4xl">{t("feedbackTitle")}</h2>
-              <p className="mt-3 max-w-md text-muted-foreground">{t("feedbackText")}</p>
-              <div className="mt-8"><FeedbackForm /></div>
-            </div>
-            <div className="bg-brand-gradient relative hidden min-h-80 overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-end">
-              <Swirl className="absolute -top-16 -right-20 size-[26rem] text-white opacity-20" />
-              <Swirl className="absolute -bottom-40 -left-24 size-[22rem] text-[#6cc3e0] opacity-30" />
-              <div className="relative space-y-3">
-                <div className="flex max-w-xs items-center gap-3 rounded-3xl bg-[#121a2b]/75 p-4 backdrop-blur">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15"><Bot className="size-6" aria-hidden /></span>
-                  <span>
-                    <span className="block font-heading font-bold">{t("mentorTitle")}</span>
-                    <span className="text-sm text-white/85">{t("mentorPoints.sources")}</span>
-                  </span>
-                </div>
-                {hasSocials && (
-                  <div className="rounded-3xl bg-[#121a2b]/75 p-5 backdrop-blur">
-                    <p className="font-heading text-lg font-bold">{t("socialsTitle")}</p>
-                    <div className="mt-3"><SocialLinks socials={settings.socials} variant="icon" /></div>
-                  </div>
-                )}
-              </div>
-            </div>
+      {/* Обратная связь: лист с формой и стикеры с контактами */}
+      <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-20">
+        <div className={cn("mx-auto grid max-w-6xl items-start gap-10 px-4 py-14 sm:py-20", (hasSocials || phone) && "lg:grid-cols-[1.5fr_1fr]")}>
+          <div className="sheet p-6 sm:p-10">
+            <h2 id="feedback-title" className="text-3xl leading-tight font-black sm:text-[2.6rem]">{t("feedbackTitle")}</h2>
+            <p className="mt-3 max-w-md text-muted-foreground">{t("feedbackText")}</p>
+            <div className="mt-8"><FeedbackForm /></div>
           </div>
+          {(hasSocials || phone) && (
+            <div className="space-y-8 lg:pt-12">
+              {hasSocials && (
+                <div className="sticker tape -rotate-1 bg-st-sky p-6 pt-8 motion-reduce:rotate-0">
+                  <p className="font-hand text-[1.75rem] leading-none font-bold">{t("socialsTitle")}</p>
+                  <div className="mt-4"><SocialLinks socials={settings.socials} variant="pill" /></div>
+                </div>
+              )}
+              {phone && (
+                <div className="sticker rotate-1 bg-st-butter p-6 motion-reduce:rotate-0">
+                  <p className="font-hand text-[1.75rem] leading-none font-bold">{t("contacts")}</p>
+                  <a
+                    href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                    className="mt-3 inline-flex items-center gap-2 text-lg font-extrabold underline decoration-2 underline-offset-4"
+                  >
+                    <Phone className="size-5" aria-hidden />
+                    {phone}
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </>

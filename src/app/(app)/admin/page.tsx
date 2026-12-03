@@ -4,6 +4,8 @@ import { PageHeader } from "@/components/app/page-header";
 import { requirePageUser } from "@/server/auth/current";
 import { adminOverview } from "@/server/services/admin-stats";
 
+const TONES = ["bg-st-butter", "bg-st-sky", "bg-st-mint", "bg-st-lilac", "bg-st-peach", "bg-st-rose"];
+
 export default async function AdminHome() {
   const actor = await requirePageUser("ADMIN");
   const t = await getTranslations("admin");
@@ -19,12 +21,13 @@ export default async function AdminHome() {
   return (
     <div>
       <PageHeader title={t("overviewTitle")} />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((c) => (
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((c, i) => (
           <li key={c.label}>
-            <Link href={c.href} className="block rounded-3xl border border-transparent bg-card shadow-soft p-5 transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-              <div className="text-sm text-muted-foreground">{c.label}</div>
-              <div className="mt-1 text-3xl font-extrabold tabular-nums">{c.value}</div>
+            {/* счётчики — цветные стикеры по кругу */}
+            <Link href={c.href} className={`sticker lift block p-5 focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none ${TONES[i % TONES.length]}`}>
+              <div className="text-sm font-bold">{c.label}</div>
+              <div className="mt-1 text-4xl font-black tabular-nums">{c.value}</div>
             </Link>
           </li>
         ))}

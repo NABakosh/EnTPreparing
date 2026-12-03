@@ -21,14 +21,14 @@ export default async function MistakesPage() {
       ) : (
         <ul className="space-y-4">
           {items.map((m) => (
-            <li key={m.id} className="space-y-3 rounded-3xl border border-transparent bg-card shadow-soft p-4 sm:p-5">
-              <div className="text-xs font-medium text-muted-foreground">
-                {m.subject} · <Link href={`/student/topic/${m.topicId}`} className="text-primary hover:underline">{m.topic}</Link>
+            <li key={m.id} className="sheet space-y-3 p-5 sm:p-6">
+              <div className="text-xs font-semibold text-muted-foreground">
+                {m.subject} · <Link href={`/student/topic/${m.topicId}`} className="link-pen">{m.topic}</Link>
               </div>
-              <Markdown className="font-medium">{m.text}</Markdown>
+              <Markdown className="font-semibold">{m.text}</Markdown>
               <OptionList name={`m-${m.id}`} options={m.options} type={m.type} selected={m.selected} correct={m.correct} disabled />
               {m.explanation && (
-                <div className="rounded-xl bg-muted p-3 text-sm">
+                <div className="rounded-r-lg border-l-4 border-pen bg-muted p-3 text-sm">
                   <span className="font-semibold">{t("student.explanation")}: </span>
                   <Markdown className="text-sm [&_p]:my-1">{m.explanation}</Markdown>
                 </div>

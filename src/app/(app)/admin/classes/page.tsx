@@ -20,14 +20,14 @@ export default async function AdminClassesPage() {
       ) : (
         <ul className="space-y-3">
           {classes.map((c) => (
-            <li key={c.id} className="rounded-3xl border border-transparent bg-card shadow-soft p-4">
+            <li key={c.id} className="sheet-row p-4">
               <details>
                 <summary className="flex cursor-pointer flex-wrap items-center gap-3 rounded-lg">
                   <span className="text-lg font-bold">{c.name}</span>
                   <span className="text-sm text-muted-foreground">
                     {t("admin.students")}: {c._count.students} · {t("admin.teachers")}: {c.teachers.map((x) => x.fullName).join(", ") || "—"}
                   </span>
-                  <Link href={`/teacher/class/${c.id}`} className="ml-auto text-sm font-medium text-primary hover:underline">{t("nav.stats")}</Link>
+                  <Link href={`/teacher/class/${c.id}`} className="ml-auto text-sm font-bold decoration-pen decoration-2 underline-offset-4 hover:underline">{t("nav.stats")}</Link>
                 </summary>
                 <div className="mt-4 space-y-4 border-t pt-4">
                   <ClassForm id={c.id} name={c.name} teacherIds={c.teachers.map((x) => x.id)} teachers={teachers} />

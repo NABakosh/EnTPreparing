@@ -24,32 +24,32 @@ export default async function ParentHome() {
       {cards.length === 0 ? (
         <EmptyState text={t("parent.empty")} />
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
+        <ul className="grid gap-6 lg:grid-cols-2">
           {cards.map(({ child, stats, subjects }) => {
             const last = stats.exams.at(-1);
             return (
-              <li key={child.id} className="rounded-3xl border border-transparent bg-card shadow-soft p-5">
+              <li key={child.id} className="sheet p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold">{child.fullName}</h2>
+                    <h2 className="text-lg font-extrabold">{child.fullName}</h2>
                     <p className="text-sm text-muted-foreground">
                       {child.class?.name} · {t("parent.lastLogin", { date: child.lastLoginAt ? fmtDate(child.lastLoginAt, locale) : t("admin.never") })}
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs text-muted-foreground">{t("student.lastExam")}</div>
-                    <div className="text-xl font-extrabold tabular-nums">{last ? `${last.score} / ${last.max}` : "—"}</div>
+                    <div className="text-xs font-semibold text-muted-foreground">{t("student.lastExam")}</div>
+                    <div className="text-xl font-black tabular-nums">{last ? `${last.score} / ${last.max}` : "—"}</div>
                   </div>
                 </div>
                 <ul className="mt-4 space-y-3">
                   {subjects.filter((s) => s.inProgram).map((s) => (
                     <li key={s.id}>
-                      <div className="flex justify-between text-sm"><span>{pickText(s, "name", locale)}</span><span className="text-muted-foreground">{t("student.topicsDone", { done: s.done, total: s.total })}</span></div>
+                      <div className="flex justify-between gap-2 text-sm"><span className="font-semibold">{pickText(s, "name", locale)}</span><span className="text-muted-foreground">{t("student.topicsDone", { done: s.done, total: s.total })}</span></div>
                       <Bar value={s.total ? (s.done / s.total) * 100 : 0} label={pickText(s, "name", locale)} className="mt-1" />
                     </li>
                   ))}
                 </ul>
-                <Link href={`/parent/child/${child.id}`} className="mt-4 inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                <Link href={`/parent/child/${child.id}`} className="mt-4 inline-flex items-center gap-1 link-pen">
                   {t("teacher.details")} <ChevronRight className="size-4" aria-hidden />
                 </Link>
               </li>

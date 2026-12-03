@@ -23,16 +23,16 @@ export default async function ExamHome() {
       ) : (
         <>
           <Panel title={t("exam.structure")}>
-            <p className="mb-3 font-semibold">{t("exam.sectionsTotal", { count: info.template.total, minutes: info.template.durationMin, points: info.template.points })}</p>
+            <p className="mb-4 font-extrabold">{t("exam.sectionsTotal", { count: info.template.total, minutes: info.template.durationMin, points: info.template.points })}</p>
             <ul className="space-y-1.5 text-sm">
               {info.template.sections.map((s, i) => (
-                <li key={i} className="flex justify-between gap-3 border-b pb-1.5 last:border-0">
+                <li key={i} className="flex justify-between gap-3 border-b-2 border-dashed pb-1.5 last:border-0">
                   <span>
                     {s.slot === "FIXED"
                       ? t("exam.historyRow", { name: s.name ?? "", count: s.single + s.multiple })
                       : t("exam.profileSlot", { n: s.slot === "PROFILE_1" ? 1 : 2, count: s.single + s.multiple, multi: s.multiple })}
                   </span>
-                  <span className="shrink-0 font-medium text-muted-foreground">{t("common.points", { count: s.points })}</span>
+                  <span className="shrink-0 font-bold text-muted-foreground">{t("common.points", { count: s.points })}</span>
                 </li>
               ))}
             </ul>
@@ -48,15 +48,15 @@ export default async function ExamHome() {
             {info.history.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("exam.noHistory")}</p>
             ) : (
-              <ul className="divide-y">
+              <ul className="divide-y-2 divide-dashed divide-border">
                 {info.history.map((h) => (
                   <li key={h.id}>
-                    <Link href={`/student/result/${h.id}`} className="flex items-center gap-3 py-3 hover:text-primary">
+                    <Link href={`/student/result/${h.id}`} className="flex items-center gap-3 py-3 decoration-pen decoration-2 underline-offset-4 hover:underline">
                       <span className="flex-1">
-                        <span className="block font-medium">{h.pair}</span>
+                        <span className="block font-bold">{h.pair}</span>
                         <span className="text-xs text-muted-foreground">{fmtDate(h.date, locale, true)} · {fmtDuration(h.durationSec)}</span>
                       </span>
-                      <span className="text-lg font-bold tabular-nums">{h.score} / {h.max}</span>
+                      <span className="text-lg font-black tabular-nums">{h.score} / {h.max}</span>
                     </Link>
                   </li>
                 ))}

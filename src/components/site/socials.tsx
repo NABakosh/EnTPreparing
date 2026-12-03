@@ -4,20 +4,20 @@ import type { SiteSettings } from "@/server/services/settings";
 
 const ICONS = { instagram: Camera, telegram: Send, youtube: PlayCircle, tiktok: Music2, whatsapp: MessageCircle } as const;
 const LABELS = { instagram: "Instagram", telegram: "Telegram", youtube: "YouTube", tiktok: "TikTok", whatsapp: "WhatsApp" } as const;
-/** Мягкие цветные круги, как у иконок соцсетей на juz40. */
-const TINTS = {
-  instagram: "bg-[#ffecf8] text-[#ae4787]",
-  telegram: "bg-[#e5f2ff] text-[#0062cc]",
-  youtube: "bg-[#fde8eb] text-[#b30303]",
-  tiktok: "bg-[#e8ebf3] text-[#1f293e]",
-  whatsapp: "bg-[#e9fbed] text-[#1d7a43]",
+/** У каждой сети свой цвет стикера. */
+const TONES = {
+  instagram: "bg-st-rose",
+  telegram: "bg-st-sky",
+  youtube: "bg-st-peach",
+  tiktok: "bg-st-lilac",
+  whatsapp: "bg-st-mint",
 } as const;
 
 export function SocialLinks({ socials, variant = "pill" }: { socials: SiteSettings["socials"]; variant?: "pill" | "icon" }) {
   const entries = (Object.keys(ICONS) as (keyof typeof ICONS)[]).filter((k) => socials[k]);
   if (!entries.length) return null;
   return (
-    <ul className={cn("flex flex-wrap", variant === "icon" ? "gap-3" : "gap-2")}>
+    <ul className={cn("flex flex-wrap", variant === "icon" ? "gap-2.5" : "gap-2")}>
       {entries.map((k) => {
         const Icon = ICONS[k];
         return (
@@ -29,12 +29,12 @@ export function SocialLinks({ socials, variant = "pill" }: { socials: SiteSettin
               aria-label={variant === "icon" ? LABELS[k] : undefined}
               title={LABELS[k]}
               className={cn(
-                "inline-flex items-center justify-center gap-2 font-semibold transition-transform hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                variant === "icon" ? "size-11 rounded-full" : "h-11 rounded-full px-4 text-sm",
-                TINTS[k],
+                "inline-flex items-center justify-center gap-2 rounded-[10px] border-2 border-sticker-line font-bold text-sticker-ink shadow-hard-sm transition-transform hover:-translate-x-px hover:-translate-y-px focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none motion-reduce:hover:translate-none",
+                variant === "icon" ? "size-11" : "h-11 px-4 text-sm",
+                TONES[k],
               )}
             >
-              <Icon className="size-4" aria-hidden />
+              <Icon className="size-[1.15rem]" strokeWidth={2.25} aria-hidden />
               {variant === "pill" && LABELS[k]}
             </a>
           </li>

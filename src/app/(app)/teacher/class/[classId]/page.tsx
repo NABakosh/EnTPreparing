@@ -31,7 +31,7 @@ export default async function ClassStatsPage({ params }: PageProps<"/teacher/cla
       <PageHeader title={t("teacher.classTitle", { name: s.cls.name })} description={s.cls.teachers.map((x) => x.fullName).join(", ")} />
       <ul className="grid gap-3 sm:grid-cols-3">
         {tiles.map((x) => (
-          <li key={x.label} className="rounded-3xl border border-transparent bg-card shadow-soft p-4">
+          <li key={x.label} className="sheet p-4">
             <div className="text-sm text-muted-foreground">{x.label}</div>
             <div className="mt-1 text-2xl font-extrabold tabular-nums">{x.value}</div>
           </li>
@@ -80,7 +80,7 @@ export default async function ClassStatsPage({ params }: PageProps<"/teacher/cla
               {s.rows.map((r) => (
                 <tr key={r.id} className="border-t">
                   <td className="py-2.5 pr-3">
-                    <Link href={`/teacher/student/${r.id}`} className="font-medium text-primary hover:underline">{r.fullName}</Link>
+                    <Link href={`/teacher/student/${r.id}`} className="link-pen">{r.fullName}</Link>
                     {!r.active && <Badge variant="destructive" className="ml-2">{t("admin.blocked")}</Badge>}
                     <div className="font-mono text-xs text-muted-foreground">{r.login}</div>
                   </td>
