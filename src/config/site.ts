@@ -6,7 +6,8 @@ export const SITE_NAME = {
   en: BRAND,
 } as const;
 
-export const SITE_SHORT = "ENT";
+/** Надпись на значке логотипа (рукописный шрифт Caveat, есть казахские буквы). */
+export const SITE_SHORT = "ҰБТ";
 
 /** Путь к картинке-логотипу в public/ (например "/logo.png"). null — текстовый логотип. */
 export const SITE_LOGO: string | null = null;
