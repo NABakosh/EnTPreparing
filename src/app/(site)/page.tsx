@@ -8,7 +8,9 @@ import { TickDoodle } from "@/components/site/decor";
 import { FeedbackForm } from "@/components/site/feedback-form";
 import { NewsCard } from "@/components/site/news-card";
 import { SocialLinks } from "@/components/site/socials";
+import { TeacherCard } from "@/components/site/teacher-card";
 import type { Locale } from "@/config/site";
+import { TEACHERS } from "@/config/teachers";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { pickText } from "@/server/lib/i18n-fields";
@@ -149,6 +151,15 @@ export default async function LandingPage() {
             );
           })}
         </ol>
+      </Section>
+
+      {/* Преподаватели: фото-«полароиды» на скотче, по клику — полное резюме */}
+      <Section id="teachers" title={t("teachersTitle")} note={t("teachersNote")} text={t("teachersText")}>
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+          {TEACHERS.map((teacher, i) => (
+            <TeacherCard key={teacher.slug} teacher={teacher} text={teacher.text[locale]} readLabel={t("teachersRead")} className={["-rotate-1", "rotate-[0.8deg]", "-rotate-[0.5deg]"][i % 3]} />
+          ))}
+        </div>
       </Section>
 
       {/* Предметы: оглавление тетради */}

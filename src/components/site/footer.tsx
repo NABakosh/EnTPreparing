@@ -19,6 +19,7 @@ export async function SiteFooter() {
   const hasContacts = Boolean(s.contacts.phone || s.contacts.email || address);
   const links = [
     { href: "/#features", label: t("nav.advantages") },
+    { href: "/#teachers", label: t("nav.teachers") },
     { href: "/#subjects", label: t("nav.subjects") },
     { href: "/#faq", label: t("nav.faq") },
     { href: "/news", label: t("nav.news") },

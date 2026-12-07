@@ -13,6 +13,7 @@ export async function SiteHeader() {
   const user = await getCurrentUser();
   const links = [
     { href: "/#features", label: t("nav.advantages") },
+    { href: "/#teachers", label: t("nav.teachers") },
     { href: "/#subjects", label: t("nav.subjects") },
     { href: "/#faq", label: t("nav.faq") },
     { href: "/news", label: t("nav.news") },

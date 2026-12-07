@@ -3,6 +3,7 @@ import type { CurrentUser } from "@/server/auth/current";
 import type { Locale } from "@/config/site";
 import { pickText } from "@/server/lib/i18n-fields";
 import { assertCanViewStudent, assertTeacherOfClass } from "./access";
+import { dynamicsByUser } from "./dynamics";
 import { getModuleThreshold } from "./settings";
 
 const MIN_ANSWERS_FOR_WEAK = 3;
@@ -44,7 +45,7 @@ async function weakTopics(userIds: string[], locale: Locale, limit = 6) {
 /** Полная статистика ученика. Проверка доступа внутри. */
 export async function studentStats(actor: CurrentUser, studentId: string, locale: Locale) {
   await assertCanViewStudent(actor, studentId);
-  const [student, exams, recent, bySubject, subjects, weak, timeAgg, byTopic] = await Promise.all([
+  const [student, exams, recent, bySubject, subjects, weak, timeAgg, byTopic, dyn] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: studentId }, select: { id: true, fullName: true, lastLoginAt: true, class: { select: { name: true } } } }),
     prisma.attempt.findMany({ where: { userId: studentId, kind: "EXAM", status: "FINISHED" }, orderBy: { finishedAt: "asc" }, select: { id: true, score: true, maxScore: true, finishedAt: true, durationSec: true } }),
     prisma.attempt.findMany({
@@ -58,7 +59,9 @@ export async function studentStats(actor: CurrentUser, studentId: string, locale
     weakTopics([studentId], locale),
     prisma.attempt.aggregate({ where: { userId: studentId, status: "FINISHED" }, _sum: { durationSec: true }, _count: { _all: true } }),
     aggregateBy("topicId", [studentId]),
+    dynamicsByUser([studentId]).then((m) => m.get(studentId)!),
   ]);
+  const subjectName = new Map(subjects.map((s) => [s.id, pickText(s, "name", locale)]));
   const topicIds = [...byTopic.keys()];
   const topics = await prisma.topic.findMany({ where: { id: { in: topicIds } }, include: { module: { include: { subject: true } } } });
   return {
@@ -87,6 +90,7 @@ export async function studentStats(actor: CurrentUser, studentId: string, locale
       })
       .sort((a, b) => a.subject.localeCompare(b.subject) || a.pct - b.pct),
     weak,
+    dynamics: { ...dyn, subjects: dyn.subjects.filter((x) => subjectName.has(x.subjectId)).map((x) => ({ ...x, name: subjectName.get(x.subjectId)! })) },
     totalTimeSec: timeAgg._sum.durationSec ?? 0,
     attemptsCount: timeAgg._count._all,
   };
@@ -103,11 +107,12 @@ export async function classStats(actor: CurrentUser, classId: string, locale: Lo
     select: { id: true, fullName: true, login: true, active: true, lastLoginAt: true },
   });
   const ids = students.map((s) => s.id);
-  const [exams, progress, answersAgg, weak] = await Promise.all([
+  const [exams, progress, answersAgg, weak, dyn] = await Promise.all([
     prisma.attempt.findMany({ where: { userId: { in: ids }, kind: "EXAM", status: "FINISHED" }, orderBy: { finishedAt: "desc" }, select: { userId: true, score: true, maxScore: true } }),
     prisma.topicProgress.groupBy({ by: ["userId"], where: { userId: { in: ids } }, _avg: { bestPercent: true }, _count: { _all: true } }),
     prisma.attemptAnswer.groupBy({ by: ["userId", "isCorrect"], where: { userId: { in: ids } }, _count: { _all: true } }),
     weakTopics(ids, locale, 8),
+    dynamicsByUser(ids),
   ]);
   const lastExam = new Map<string, { score: number; max: number }>();
   for (const e of exams) if (!lastExam.has(e.userId)) lastExam.set(e.userId, { score: e.score, max: e.maxScore });
@@ -122,8 +127,10 @@ export async function classStats(actor: CurrentUser, classId: string, locale: Lo
   const cutoff = Date.now() - INACTIVE_DAYS * 86400_000;
   const rows = students.map((s) => {
     const a = am.get(s.id);
+    const d = dyn.get(s.id);
     return {
       ...s,
+      trend: d ? { points: d.weeks.map((w) => w.pct), delta: d.delta, now: d.now } : null,
       lastExam: lastExam.get(s.id) ?? null,
       topicAvg: pm.get(s.id)?.avg ?? null,
       topicsTried: pm.get(s.id)?.topics ?? 0,

@@ -71,7 +71,8 @@
     },
     "advantages": "Advantages",
     "subjects": "Subjects",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "teachers": "Teachers"
   },
   "landing": {
     "heroBadge": "Free for all Kazakhstani students",
@@ -164,7 +165,13 @@
     "step": "step {n}",
     "finish": "finish",
     "featuresNote": "six reasons",
-    "subjectsNote": "pick your pair →"
+    "subjectsNote": "pick your pair →",
+    "teachersTitle": "Our teachers",
+    "teachersText": "Experienced teachers who help you prepare for the UNT: they explain hard things in simple words and go through mistakes with you.",
+    "teachersNote": "meet them!",
+    "teachersRead": "Read résumé",
+    "teachersAll": "All teachers",
+    "teachersOther": "Other teachers"
   },
   "auth": {
     "title": "Login",
@@ -363,7 +370,9 @@
     "topicAvg": "Topics",
     "correctPct": "Correct %",
     "details": "Details",
-    "studentTitle": "Student: {name}"
+    "studentTitle": "Student: {name}",
+    "dynamics": "Progress",
+    "dynamicsHint": "% correct over 12 weeks"
   },
   "student": {
     "hello": "Hi, {name}!",
@@ -446,7 +455,25 @@
     "subjectsCol": "Subject",
     "aiTopic": "AI-generated summary from school textbooks, reviewed by teachers. Compare with the textbook.",
     "aiTopicNoBook": "AI-generated summary from the school curriculum (no textbook for this topic), reviewed by teachers.",
-    "sources": "Sources"
+    "sources": "Sources",
+    "dynamics": {
+      "title": "Learner progress",
+      "text": "How the share of correct answers changed and how many tasks were solved, week by week over the last {weeks} weeks.",
+      "accuracy": "Correct answers",
+      "accuracyHint": "first week → latest week",
+      "activeWeeks": "Weeks with practice",
+      "activeWeeksValue": "{active} of {total}",
+      "lastActive": "Last practice",
+      "pct": "Correct answers, %",
+      "answers": "Tasks solved per week",
+      "week": "Week",
+      "bySubject": "By subject",
+      "empty": "No tasks solved in the last {weeks} weeks — progress will appear after the first tests.",
+      "up": "up {n}%",
+      "down": "down {n}%",
+      "same": "no change",
+      "notEnough": "not enough data to compare"
+    }
   },
   "parent": {
     "title": "My children",

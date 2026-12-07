@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/config/site";
-import { fmtDate, fmtDuration } from "@/lib/format";
+import { fmtDate, fmtDayMonth, fmtDuration, fmtWeek } from "@/lib/format";
+import { DYNAMICS_WEEKS } from "@/server/services/dynamics";
 import type { StudentStats } from "@/server/services/stats";
 import { Bar } from "./bar";
-import { PctBars, ScoreLine } from "./charts";
+import { PctBars, ScoreLine, WeeklyCountBars, WeeklyPctLine } from "./charts";
+import { Delta, Sparkline } from "./trend";
 
 /** Общий вид статистики ученика (ученик, учитель, родитель). linkResults — показывать ссылки на разбор. */
 export async function StatsView({ stats, resultHref }: { stats: StudentStats; resultHref?: (id: string) => string }) {
@@ -17,6 +19,12 @@ export async function StatsView({ stats, resultHref }: { stats: StudentStats; re
     { label: t("student.totalTime"), value: fmtDuration(stats.totalTimeSec), tone: "bg-st-sky rotate-1" },
     { label: t("student.attemptsCount"), value: String(stats.attemptsCount), tone: "bg-st-mint -rotate-[0.6deg]" },
   ];
+  const dyn = stats.dynamics;
+  const weekData = dyn.weeks.map((w) => ({ label: fmtWeek(w.week, locale), pct: w.pct, total: w.total }));
+  const deltaLabel = (v: number | null) =>
+    v === null ? t("student.dynamics.notEnough") : v > 0 ? t("student.dynamics.up", { n: v }) : v < 0 ? t("student.dynamics.down", { n: -v }) : t("student.dynamics.same");
+  const fromTo = (start: number | null, now: number | null, delta: number | null) => (now === null ? "—" : delta === null ? `${now}%` : `${start}% → ${now}%`);
+  const lastActive = dyn.lastAnswerAt;
   return (
     <div className="space-y-7">
       {/* три цветных стикера с главными цифрами */}
@@ -29,11 +37,67 @@ export async function StatsView({ stats, resultHref }: { stats: StudentStats; re
         ))}
       </ul>
 
+      {/* Динамика обучающегося: как меняется % верных и насколько регулярно ученик занимается */}
+      <section className="sheet p-5 sm:p-7" aria-labelledby="dynamics-title">
+        <h2 id="dynamics-title" className="text-[1.3rem] font-bold tracking-tight">{t("student.dynamics.title")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("student.dynamics.text", { weeks: DYNAMICS_WEEKS })}</p>
+        {dyn.weeks.length ? (
+          <>
+            <dl className="mt-5 grid gap-x-6 gap-y-4 border-y border-dashed border-dash py-4 sm:grid-cols-3">
+              <div>
+                <dt className="text-sm text-muted-foreground">{t("student.dynamics.accuracy")}</dt>
+                <dd className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-[1.6rem] leading-none font-extrabold text-ink tabular-nums">{fromTo(dyn.start, dyn.now, dyn.delta)}</span>
+                  <Delta value={dyn.delta} srLabel={deltaLabel(dyn.delta)} />
+                </dd>
+                <dd className="mt-1 text-xs text-muted-foreground">{t("student.dynamics.accuracyHint")}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">{t("student.dynamics.activeWeeks")}</dt>
+                <dd className="mt-1 text-[1.6rem] leading-none font-extrabold text-ink tabular-nums">{t("student.dynamics.activeWeeksValue", { active: dyn.activeWeeks, total: dyn.spanWeeks })}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">{t("student.dynamics.lastActive")}</dt>
+                <dd className="mt-1 text-[1.6rem] leading-none font-extrabold text-ink">{lastActive ? fmtDayMonth(lastActive, locale) : "—"}</dd>
+              </div>
+            </dl>
+
+            <h3 className="mt-6 text-base font-semibold">{t("student.dynamics.pct")}</h3>
+            <WeeklyPctLine data={weekData} valueLabel={t("student.dynamics.pct")} />
+            <h3 className="mt-6 text-base font-semibold">{t("student.dynamics.answers")}</h3>
+            <WeeklyCountBars data={weekData} valueLabel={t("student.dynamics.answers")} />
+            <table className="sr-only">
+              <caption>{t("student.dynamics.title")}</caption>
+              <thead><tr><th>{t("student.dynamics.week")}</th><th>{t("student.dynamics.pct")}</th><th>{t("student.dynamics.answers")}</th></tr></thead>
+              <tbody>{dyn.weeks.map((w, i) => <tr key={w.week}><td>{weekData[i].label}</td><td>{w.pct === null ? "—" : `${w.pct}%`}</td><td>{w.total}</td></tr>)}</tbody>
+            </table>
+
+            {dyn.subjects.length > 0 && (
+              <>
+                <h3 className="mt-6 text-base font-semibold">{t("student.dynamics.bySubject")}</h3>
+                <ul className="mt-2 divide-y divide-dashed divide-dash">
+                  {dyn.subjects.map((sub) => (
+                    <li key={sub.subjectId} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                      <span className="min-w-0 flex-1 basis-40 font-medium">{sub.name}</span>
+                      <Sparkline points={sub.points} />
+                      <span className="text-sm tabular-nums sm:w-24 sm:text-right">{fromTo(sub.start, sub.now, sub.delta)}</span>
+                      <Delta value={sub.delta} srLabel={deltaLabel(sub.delta)} className="w-16 justify-end text-sm" />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        ) : (
+          <p className="mt-4 text-muted-foreground">{t("student.dynamics.empty", { weeks: DYNAMICS_WEEKS })}</p>
+        )}
+      </section>
+
       <section className="sheet p-5 sm:p-7">
         <h2 className="mb-4 text-[1.3rem] font-bold tracking-tight">{t("student.examDynamics")}</h2>
         {stats.exams.length ? (
           <>
-            <ScoreLine data={stats.exams.map((e) => ({ label: fmtDate(e.date, locale).replace(/\s?\d{4}.*$/, ""), score: e.score }))} max={maxExam} valueLabel={t("student.resultTitle")} />
+            <ScoreLine data={stats.exams.map((e) => ({ label: fmtDayMonth(e.date, locale), score: e.score }))} max={maxExam} valueLabel={t("student.resultTitle")} />
             <table className="sr-only">
               <caption>{t("student.examDynamics")}</caption>
               <tbody>{stats.exams.map((e) => <tr key={e.id}><td>{fmtDate(e.date, locale)}</td><td>{e.score} / {e.max}</td></tr>)}</tbody>

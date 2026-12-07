@@ -1,6 +1,7 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { LabelProps } from "recharts";
 
 const AXIS = { fontSize: 13, fill: "var(--muted-foreground)" };
 /* подписи значений — от руки, как в тетради */
@@ -38,6 +39,53 @@ export function PctBars({ data, valueLabel }: { data: { name: string; pct: numbe
           <YAxis type="category" dataKey="name" tick={AXIS} tickLine={false} axisLine={false} width={130} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v}%`, valueLabel]} cursor={{ fill: "var(--muted)" }} />
           <Bar dataKey="pct" fill="var(--ink)" radius={[0, 3, 3, 0]} maxBarSize={18} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+type WeekPoint = { label: string; pct: number | null; total: number };
+
+/**
+ * Динамика % верных по неделям. Подписаны только первая и последняя точки — те же «было → стало»,
+ * что в сводке над графиком; остальные значения во всплывающей подсказке.
+ */
+export function WeeklyPctLine({ data, valueLabel }: { data: WeekPoint[]; valueLabel: string }) {
+  const filled = data.map((d, i) => (d.pct === null ? -1 : i)).filter((i) => i >= 0);
+  const edge = new Set([filled[0], filled.at(-1)]);
+  const label = ({ x, y, value, index }: LabelProps) =>
+    edge.has(index as number) && value !== null && value !== undefined ? (
+      <text x={Number(x)} y={Number(y) - 14} textAnchor="middle" style={{ ...HAND, fill: "var(--ink)" }}>{`${value}%`}</text>
+    ) : null;
+  return (
+    <div className="h-56 w-full">
+      <ResponsiveContainer>
+        <LineChart data={data} margin={{ top: 30, right: 20, left: 0, bottom: 0 }}>
+          <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false} />
+          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--ink)", strokeWidth: 2 }} tickMargin={8} padding={{ left: 18, right: 18 }} interval="preserveStartEnd" />
+          <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tick={AXIS} tickLine={false} axisLine={false} width={48} unit="%" />
+          <Tooltip contentStyle={tooltipStyle} formatter={(v) => [v === null || v === undefined ? "—" : `${v}%`, valueLabel]} cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }} />
+          <Line type="linear" dataKey="pct" connectNulls stroke="var(--pen)" strokeWidth={3} strokeLinecap="round" dot={{ r: 5, stroke: "var(--pen)", strokeWidth: 3, fill: "var(--card)" }} activeDot={{ r: 7, fill: "var(--pen)", stroke: "var(--pen)" }}>
+            <LabelList dataKey="pct" content={label} />
+          </Line>
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Сколько заданий решено за неделю — отдельный график (одна шкала на график). */
+export function WeeklyCountBars({ data, valueLabel }: { data: WeekPoint[]; valueLabel: string }) {
+  return (
+    <div className="h-40 w-full">
+      <ResponsiveContainer>
+        <BarChart data={data} margin={{ top: 8, right: 20, left: 0, bottom: 0 }} barCategoryGap="28%">
+          <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false} />
+          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--ink)", strokeWidth: 2 }} tickMargin={8} interval="preserveStartEnd" />
+          <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} width={48} />
+          <Tooltip contentStyle={tooltipStyle} formatter={(v) => [v, valueLabel]} cursor={{ fill: "var(--muted)" }} />
+          <Bar dataKey="total" fill="var(--ink)" radius={[4, 4, 0, 0]} maxBarSize={22} />
         </BarChart>
       </ResponsiveContainer>
     </div>

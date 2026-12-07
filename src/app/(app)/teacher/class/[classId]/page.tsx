@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { UserX } from "lucide-react";
 import { PageHeader, Panel } from "@/components/app/page-header";
 import { Bar } from "@/components/learn/bar";
+import { Delta, Sparkline } from "@/components/learn/trend";
 import { Badge } from "@/components/ui/badge";
 import type { Locale } from "@/config/site";
 import { fmtDate } from "@/lib/format";
@@ -21,6 +22,8 @@ export default async function ClassStatsPage({ params }: PageProps<"/teacher/cla
   });
   if (!s) notFound();
   const t = await getTranslations();
+  const deltaLabel = (v: number | null) =>
+    v === null ? t("student.dynamics.notEnough") : v > 0 ? t("student.dynamics.up", { n: v }) : v < 0 ? t("student.dynamics.down", { n: -v }) : t("student.dynamics.same");
   const tiles = [
     { label: t("teacher.studentsTitle"), value: String(s.rows.length) },
     { label: t("teacher.avgExam"), value: s.avgExam === null ? "—" : `${s.avgExam} / 140` },
@@ -66,13 +69,17 @@ export default async function ClassStatsPage({ params }: PageProps<"/teacher/cla
       </div>
       <Panel title={t("teacher.studentsTitle")}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
+          <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="text-left text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">{t("admin.fullName")}</th>
                 <th className="py-2 pr-3 font-medium">{t("teacher.lastExam")}</th>
                 <th className="py-2 pr-3 font-medium">{t("teacher.topicAvg")}</th>
                 <th className="py-2 pr-3 font-medium">{t("teacher.correctPct")}</th>
+                <th className="py-2 pr-3 font-medium">
+                  {t("teacher.dynamics")}
+                  <div className="text-xs font-normal">{t("teacher.dynamicsHint")}</div>
+                </th>
                 <th className="py-2 font-medium">{t("admin.lastLogin")}</th>
               </tr>
             </thead>
@@ -87,6 +94,12 @@ export default async function ClassStatsPage({ params }: PageProps<"/teacher/cla
                   <td className="py-2.5 pr-3 tabular-nums">{r.lastExam ? `${r.lastExam.score} / ${r.lastExam.max}` : "—"}</td>
                   <td className="py-2.5 pr-3 tabular-nums">{r.topicAvg === null ? "—" : `${r.topicAvg}%`}</td>
                   <td className="py-2.5 pr-3 tabular-nums">{r.correctPct === null ? "—" : `${r.correctPct}%`}</td>
+                  <td className="py-2.5 pr-3">
+                    <div className="flex items-center gap-3">
+                      {r.trend && r.trend.points.some((p) => p !== null) && <Sparkline points={r.trend.points} className="w-20" />}
+                      <Delta value={r.trend?.delta ?? null} srLabel={deltaLabel(r.trend?.delta ?? null)} />
+                    </div>
+                  </td>
                   <td className={`py-2.5 ${r.inactive ? "text-warning" : ""}`}>{r.lastLoginAt ? fmtDate(r.lastLoginAt, locale) : t("admin.never")}</td>
                 </tr>
               ))}
