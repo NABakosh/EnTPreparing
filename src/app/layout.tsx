@@ -7,6 +7,7 @@ import { ThemeSync } from "@/components/site/theme-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import { BRAND, type Locale } from "@/config/site";
 import { THEME_SCRIPT } from "@/lib/theme";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
 /* Оба шрифта с полной казахской кириллицей (Ә Ғ Қ Ң Ө Ұ Ү Һ І) — проверено по cmap. */
