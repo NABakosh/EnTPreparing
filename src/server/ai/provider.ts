@@ -3,7 +3,7 @@
  * AI_PROVIDER=cerebras|openai. Ключи только в env.
  */
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
-export type ChatOptions = { temperature?: number; maxTokens?: number; json?: boolean; timeoutMs?: number };
+export type ChatOptions = { temperature?: number; maxTokens?: number; json?: boolean; timeoutMs?: number; reasoningEffort?: "low" | "medium" | "high" };
 
 export interface AIProvider {
   name: string;
@@ -36,7 +36,7 @@ function openAICompatible(name: string, baseUrl: string, apiKey: string | undefi
             temperature: opts.temperature ?? 0.2,
             // AI_MIN_COMPLETION_TOKENS: запас под рассуждения у reasoning-моделей (для скриптов генерации)
             max_completion_tokens: Math.max(opts.maxTokens ?? 1200, Number(process.env.AI_MIN_COMPLETION_TOKENS || 0)),
-            ...(process.env.AI_REASONING_EFFORT ? { reasoning_effort: process.env.AI_REASONING_EFFORT } : {}),
+            ...(opts.reasoningEffort || process.env.AI_REASONING_EFFORT ? { reasoning_effort: opts.reasoningEffort || process.env.AI_REASONING_EFFORT } : {}),
             ...(opts.json ? { response_format: { type: "json_object" } } : {}),
           }),
         });
